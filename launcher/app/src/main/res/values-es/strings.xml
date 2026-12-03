@@ -74,7 +74,7 @@
     <!-- Visualizador de audio -->
     <string name="option_sound_wave">Visualizador de audio: %1$s</string>
     <string name="sound_wave_title">Visualizador de audio</string>
-    <string name="sound_wave_message">Un pequeño panel de luces bajo la canción muestra la música mientras algo suena: graves a la izquierda, voces en el centro, agudos a la derecha.\n\nAhora mismo: %1$s\n\nPara seguir la canción de verdad, Deco necesita oír lo que suena en la TV. Android lo llama permiso de micrófono, pero Deco solo lee el sonido de la propia TV y nunca abre un micrófono. Sin él, o si la TV no comparte su sonido, el panel igual se mueve mientras suena música, aunque no con la canción.\n\nTambién puedes permitirlo desde Termux:\nadb shell pm grant com.camdeco.launcher android.permission.RECORD_AUDIO</string>
+    <string name="sound_wave_message">Un pequeño panel de luces bajo la canción muestra la música mientras algo suena: graves a la izquierda, voces en el centro, agudos a la derecha. Cuando la canción tiene un ritmo marcado, la cara de Nova asiente al compás.\n\nAhora mismo: %1$s\n\nPara seguir la canción de verdad, Deco necesita oír lo que suena en la TV. Android lo llama permiso de micrófono, pero Deco solo lee el sonido de la propia TV y nunca abre un micrófono. Sin él, o si la TV no comparte su sonido, el panel igual se mueve mientras suena música, aunque no con la canción.\n\nTambién puedes permitirlo desde Termux:\nadb shell pm grant com.camdeco.launcher android.permission.RECORD_AUDIO</string>
     <string name="sound_wave_off">está desactivado.</string>
     <string name="sound_wave_following">sigue la música.</string>
     <string name="sound_wave_waiting">está listo y empieza con la música.</string>

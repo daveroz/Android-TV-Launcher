@@ -83,7 +83,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     private TabBar tabs;
     private StageView stage;
     /** Nova's face in the top bar: it wakes with the remote and smiles at a new song. */
-    private Face face;
+    Face face;
     private TextView appsCount;
     /** The light on screen, and Home's light (kept while the Apps page shows house light). */
     private Scene scene = Scene.idle();
@@ -186,6 +186,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         tabHome = findViewById(R.id.tab_home);
         tabApps = findViewById(R.id.tab_apps);
         dressChrome();
+        face.setBeat(soundWave.beat()); // Nova nods along to what's playing (3.02)
 
         // Mini player in the top bar.
         npBar = findViewById(R.id.np_bar);
@@ -599,17 +600,19 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     /**
      * While something plays, the light show follows its sound, whichever app has focus (with Deco
      * on screen, on Home, and the visualizer on). Paused or nothing playing, it plays its patterns.
+     * Since 3.02 it listens on the Apps page too, for Nova's face to nod along to the beat; the
+     * light show is only on Home.
      */
     private void syncWave() {
         NowPlaying.Track track = nowPlaying.track();
-        boolean listen = resumed && page == PAGE_HOME && track != null && repo.soundWaveEnabled();
+        boolean listen = resumed && track != null && repo.soundWaveEnabled();
         if (listen) {
             soundWave.start();
             soundWave.setPlaying(track.playing);
         } else {
             soundWave.stop();
         }
-        hero.showWave(listen && track.playing);
+        hero.showWave(listen && page == PAGE_HOME && track.playing);
     }
 
     private void showSoundWaveSetup() {
@@ -733,6 +736,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
                 playerHasCover = false;
             }
         }
+        if (!track.song().equals(playerSong)) soundWave.beat().reset(); // a new song: Nova listens for its beat afresh
         playerSong = track.song();
         playerApp = track.packageName;
         npPlay.setImageResource(track.playing ? R.drawable.ic_pause : R.drawable.ic_play);

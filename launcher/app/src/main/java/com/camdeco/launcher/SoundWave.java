@@ -40,6 +40,23 @@ final class SoundWave implements Visualizer.OnDataCaptureListener {
     private boolean unavailable;
     private final float[] heard = new float[COLUMNS];
     private final float[] lifted = new float[COLUMNS];
+    /** Each column's level as heard (before the lift), for the beat. */
+    private final float[] raw = new float[COLUMNS];
+    /** The song's beat, found from the same frames (3.02): Nova's face nods to it. */
+    private final Beat beat = new Beat();
+    /** How much a rise in each column counts towards the beat: the kick's bass most, then the snare's, then the rest. */
+    private static final float[] BEAT_WEIGHTS = new float[COLUMNS];
+
+    static {
+        for (int c = 0; c < COLUMNS; c++) BEAT_WEIGHTS[c] = beatWeight(Math.sqrt(edgeHz(c) * edgeHz(c + 1)));
+    }
+
+    static float beatWeight(double hz) {
+        if (hz < 150) return 1f;
+        if (hz < 400) return 0.7f;
+        if (hz < 2500) return 0.45f;
+        return 0.2f;
+    }
     /** The loudest recent column, falling slowly, so quiet and loud songs both fill the panel. */
     private float peak;
     private boolean everHeard;
@@ -112,6 +129,12 @@ final class SoundWave implements Visualizer.OnDataCaptureListener {
         playedMs = 0;
         everHeard = false;
         java.util.Arrays.fill(heard, 0f);
+        beat.reset();
+    }
+
+    /** The beat of what's playing, found while listening. */
+    Beat beat() {
+        return beat;
     }
 
     /** Forgets what it found out, for a fresh try (after the permission is granted). */
@@ -200,6 +223,7 @@ final class SoundWave implements Visualizer.OnDataCaptureListener {
                 magnitude = b >= a ? (float) (sum / (b - a + 1)) : magnitudeAt(fft, (from + to) / 2, bins);
             }
             total += magnitude;
+            raw[c] = magnitude;
             lifted[c] = magnitude * lift(Math.sqrt(edgeHz(c) * edgeHz(c + 1)));
             loudest = Math.max(loudest, lifted[c]);
         }
@@ -209,6 +233,7 @@ final class SoundWave implements Visualizer.OnDataCaptureListener {
             heard[c] = (float) Math.pow(Math.min(1f, lifted[c] / peak), 0.75);
         }
         if (total > 1.5f) everHeard = true;
+        beat.hear(SystemClock.uptimeMillis(), raw, BEAT_WEIGHTS);
     }
 
     private static float magnitude(byte[] fft, int k) {

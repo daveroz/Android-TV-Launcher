@@ -39,7 +39,9 @@ glass that reads by its icy edges, one light, Futura 100, and a face.
 - **The face.** Nova's robot eyes sit in a disc of dark glass with a crystal ring, top left. They
   blink and glance about, wink when you switch tabs, smile when something starts playing, nod off
   when left alone and wake up surprised when you pick up the remote. They hold still while the
-  launcher isn't on screen.
+  launcher isn't on screen. **They nod along to the music** (see [Audio visualizer](#audio-visualizer)):
+  once Deco has found the song's beat, the eyes dip a little on every beat, squash slightly at the
+  bottom, step to one side and back on alternate beats and blink on the beat.
 - **Every app gets a light show**, Worldly's Sound wall on the TV, right across the screen from
   margin to margin, as tall as an album cover, in its own colour: a wall of square lamps like the
   LED panels on Justice's stage, in strips three wide in an upper and a lower panel, starting and
@@ -210,6 +212,21 @@ adb shell pm grant com.camdeco.launcher android.permission.RECORD_AUDIO
 
 The same menu turns the visualizer off. It only runs while it's on screen, so it costs nothing
 otherwise.
+
+### Nodding along
+
+The visualizer also gives Nova's face the beat. From the same frames of sound, 20 a second, Deco
+keeps how sharply the sound rises (a kick, a snare, a strum), mostly in the bass, over the last 12
+seconds, and twice a second looks for the tempo where those rises repeat best (60 to 180 BPM),
+pinned down to a tenth of a BPM, and where its beats fall. A beat clock runs at that tempo and is
+nudged towards each new finding, so the nod stays smooth; a new tempo is taken only when it's found
+three times running, and a new song starts the search over.
+
+It nods only to a steady beat: once the tempo has held for three seconds and the beat has kept
+falling where the clock said for two and a half more, about eight seconds into a song. Talk, quiet
+passages and pauses don't have one, so the face doesn't nod to the news, and it stops within a
+second or so of the music stopping. A fast song may be nodded to at half its tempo, still on its
+beats. Music keeps the face awake. It needs the visualizer on and allowed, as above.
 
 ## Install
 
