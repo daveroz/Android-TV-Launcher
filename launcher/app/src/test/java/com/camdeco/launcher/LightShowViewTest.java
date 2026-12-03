@@ -96,7 +96,7 @@ public class LightShowViewTest {
     public void itsLitInTheScenesColour() {
         view.setScene(new Scene(0xFFE50914));
         assertEquals(new Scene(0xFFE50914).key, view.keyColour());
-        assertNotEquals(Scene.promise().key, view.keyColour());
+        assertNotEquals(Scene.idle().key, view.keyColour());
     }
 
     // ---- Following the sound ----

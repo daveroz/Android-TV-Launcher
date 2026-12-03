@@ -80,7 +80,7 @@ public class LightShowView extends View {
     private int columns, strips;
     private Bitmap soft, bloom;
     private Canvas softCanvas, bloomCanvas;
-    private Scene scene = Scene.promise();
+    private Scene scene = Scene.idle();
     private boolean running;
     private long lastFrame;
     /** The airstream (the wall's own motion when it isn't following the sound), and each lamp's own warmth. */

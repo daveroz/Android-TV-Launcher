@@ -39,7 +39,7 @@
         android:importantForAccessibility="no"
         android:maxLines="1"
         android:textColor="@color/card_title"
-        android:textSize="13sp" />
+        android:textSize="12sp" />
 
     <TextView
         android:id="@+id/subtitle"
@@ -51,5 +51,5 @@
         android:importantForAccessibility="no"
         android:maxLines="1"
         android:textColor="@color/card_subtitle"
-        android:textSize="11sp" />
+        android:textSize="10sp" />
 </LinearLayout>

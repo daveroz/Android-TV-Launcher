@@ -3,11 +3,11 @@ package com.camdeco.launcher;
 import android.graphics.Color;
 
 /**
- * The light on the stage: one colour, the primary colour of what is in focus (an app's own colour,
- * or the album cover playing), and the near-white of an LED's core. One colour and white, never
- * more: the colour's shades are the same light seen differently, deeper where it scatters in the
- * haze, hot (overexposed) at a lamp's core, as on Worldly's Sound widget. Art with no real colour
- * (grey, black or white) gets a cool white light.
+ * The light, as Nova (Worldly's visual language) has it: one colour, the primary colour of what is in focus (an app's
+ * own colour, or the album cover playing), and the near-white of an LED's core. One colour and white, never more: the
+ * colour's shades are the same light seen differently, deeper where its glow fades into the dark, hot (overexposed) at
+ * a lamp's core. Art with no real colour (grey, black or white) gets a cool white, and with nothing in focus the light
+ * is Nova's own: ice ({@link #idle}).
  */
 final class Scene {
     /** Anything that can say which scene is on, for views that draw in its colours. */
@@ -18,30 +18,46 @@ final class Scene {
     final int key;
     final int led;
     /**
-     * The key overexposed, as a bright light reads to the eye or a camera: the warm core of a lit
-     * lamp, white-hot only at its very brightest. Its channels clip, so it isn't simply paler.
+     * The key overexposed, as a camera sees a bright light: each channel times 1.6, clipping, so the colour shifts
+     * toward its lighter neighbour (orange toward yellow, teal toward cyan), with a third of white.
      */
     final int hot;
-    /** The key, richer and a little deeper: light seen through the haze around a lamp (its bloom, halo and glow). */
+    /** The key's haze, where its glow fades into the dark: more contrast (each channel to the power 1.25), a little darker. */
     final int deep;
-    /** The key, a little lighter, for text: labels stay easy to read on the night background. */
+    /** The key, a little lighter, for text: labels in the light stay easy to read over the light show. */
     final int label;
+    /** The key paled toward a warm white, for structure in the light (rules, ticks). */
+    final int line;
 
+    /** A light of colour {@code key}, its shades by Nova's rule. */
     Scene(int key) {
-        this.key = key | 0xFF000000;
-        this.led = mix(key, Color.WHITE, 0.88f);
-        this.hot = mix(gain(key, 1.2f), Color.WHITE, 0.06f);
-        float[] hsv = new float[3];
-        Color.colorToHSV(this.key, hsv);
-        hsv[1] = Math.min(0.95f, hsv[1] * 1.5f);
-        hsv[2] *= 0.92f;
-        this.deep = Color.HSVToColor(hsv);
-        this.label = mix(key, Color.WHITE, 0.25f);
+        this(key, deepOf(key), mix(gain(key, 1.6f), Color.WHITE, 0.33f));
     }
 
-    /** Cyan: the light before anything has focus. */
-    static Scene promise() {
-        return new Scene(0xFF3FC6E8);
+    /** A light whose deep and hot shades are given rather than worked out from its key (Nova's own, {@link #idle}). */
+    private Scene(int key, int deep, int hot) {
+        this.key = key | 0xFF000000;
+        this.led = mix(key, Color.WHITE, 0.88f);
+        this.hot = hot | 0xFF000000;
+        this.deep = deep | 0xFF000000;
+        this.label = mix(key, Color.WHITE, 0.25f);
+        this.line = mix(this.key, 0xFFF4EFE6, 0.3f);
+    }
+
+    private static int deepOf(int key) {
+        return Color.rgb(deepChannel(Color.red(key)), deepChannel(Color.green(key)), deepChannel(Color.blue(key)));
+    }
+
+    private static int deepChannel(int c) {
+        return Math.round(0.93f * 255f * (float) Math.pow(c / 255f, 1.25f));
+    }
+
+    /** Nova's own light: ice. A pale blue where it's lit, a deeper cobalt where its glow fades, icy white at its core. */
+    static final int ICE = 0xFF8FCBFF, ICE_DEEP = 0xFF2F7FE8, ICE_HOT = 0xFFE9F6FF;
+
+    /** The light before anything has focus, and the chrome's own: Nova's ice. */
+    static Scene idle() {
+        return new Scene(ICE, ICE_DEEP, ICE_HOT);
     }
 
     /** A cool white, for apps and covers with no real colour of their own. */
@@ -65,6 +81,11 @@ final class Scene {
 
     boolean sameAs(Scene other) {
         return other != null && key == other.key;
+    }
+
+    /** What a cached picture drawn in this light depends on: its colour, its hot shade and the look. */
+    String tag() {
+        return Integer.toHexString(key) + "." + Integer.toHexString(hot) + Look.get().tag();
     }
 
     static int alpha(int colour, float a) {

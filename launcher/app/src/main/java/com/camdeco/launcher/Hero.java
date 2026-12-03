@@ -102,7 +102,7 @@ final class Hero {
     /** The song whose progress is showing, or null. */
     private NowPlaying.Track progressTrack;
     private final Runnable tick = this::updateProgress;
-    private Scene scene = Scene.promise();
+    private Scene scene = Scene.idle();
 
     Hero(Activity activity, Handler main) {
         this.activity = activity;

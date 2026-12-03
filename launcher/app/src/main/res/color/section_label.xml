@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Row titles light up while one of their cards has focus (in the scene's colour, set in code). -->
+<!-- Row titles take the light while one of their cards has focus (the scene's colour, set in code). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="@color/accent" android:state_activated="true" />
-    <item android:color="@color/muted" />
+    <item android:color="@color/off" />
 </selector>

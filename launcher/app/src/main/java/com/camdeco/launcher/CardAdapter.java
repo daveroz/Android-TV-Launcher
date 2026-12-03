@@ -3,7 +3,6 @@ package com.camdeco.launcher;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -34,9 +33,9 @@ final class CardAdapter extends RecyclerView.Adapter<CardAdapter.Holder> {
     private static final float FOCUS_SCALE = 1.06f;
     /** Logo sizes: a brand glyph, an app's one-colour icon (drawn with room around it), its own icon. */
     private static final float[] LOGO_DP = {34f, 64f, 46f};
-    private static final int DARK_LOGO = 0xFF0B0F14;
-    /** Cards for apps with no colour of their own, and the darkest a card gets on the night background. */
-    private static final int NO_COLOUR = 0xFF1A2230, DARKEST = 0xFF14171D;
+    private static final int DARK_LOGO = 0xFF0B0D12;
+    /** Cards for apps with no colour of their own (Nova's navy glass, a breath lighter), and the darkest a card gets in the black room. */
+    private static final int NO_COLOUR = 0xFF1A2030, DARKEST = 0xFF141823;
     /** How strong the cards without focus are: Home's rows, and the Apps grid with its names. */
     private static final float ROW_DIM = 0.72f, GRID_DIM = 0.78f;
 
@@ -180,12 +179,14 @@ final class CardAdapter extends RecyclerView.Adapter<CardAdapter.Holder> {
         return Scene.luminance(colour) < Scene.luminance(DARKEST) ? DARKEST : colour | 0xFF000000;
     }
 
+    /**
+     * The card as one of Nova's solid buttons: crystal in the app's colour (a touch lighter toward the top left, deeper
+     * toward the bottom right) with a glass rim paler than it, brightest at the top left.
+     */
     private static Drawable background(int colour, android.content.res.Resources res) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(colour);
-        shape.setCornerRadius(res.getDimension(R.dimen.card_radius));
-        shape.setStroke(Math.max(1, Math.round(res.getDisplayMetrics().density)), res.getColor(R.color.hairline_soft, null));
-        return shape;
+        float d = res.getDisplayMetrics().density;
+        return new Glass.Button(colour, res.getDimension(R.dimen.card_radius), 1.2f * d, Scene.mix(colour, 0xFFFFF8EE, 0.6f),
+                Glass.LIT_RIM);
     }
 
     final class Holder extends RecyclerView.ViewHolder {

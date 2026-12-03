@@ -19,7 +19,7 @@ public class ProgressLineView extends View {
     private final Paint shade = new Paint();
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private Scene scene = Scene.promise();
+    private Scene scene = Scene.idle();
     private float progress;
 
     public ProgressLineView(Context context, AttributeSet attrs) {
