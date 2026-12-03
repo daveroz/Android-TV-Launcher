@@ -2,11 +2,13 @@ package com.camdeco.launcher;
 
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -17,8 +19,12 @@ import java.util.List;
 
 /**
  * App cards, used both in the Home rows and in the Apps grid. The focused card lifts and brightens
- * with its brackets on; the others step back to half strength, so focus is the brightest thing on
+ * with its ring on; the others step back to half strength, so focus is the brightest thing on
  * screen.
+ *
+ * The lift is the whole item's, not the card's inside it: the item scales about the card's middle and
+ * casts the glow from an outline shaped like the card. Lifted inside its item, the card was cut off at
+ * the item's sides, which leave no room for it to grow (the row, the item's parent, spans the screen).
  */
 final class CardAdapter extends RecyclerView.Adapter<CardAdapter.Holder> {
 
@@ -110,16 +116,17 @@ final class CardAdapter extends RecyclerView.Adapter<CardAdapter.Holder> {
         float lift = density * 12, rise = density * 4;
         float dim = fillWidth ? GRID_DIM : ROW_DIM;
         view.setAlpha(dim);
+        cardShaped(view, holder.card);
         view.setOnFocusChangeListener((v, focused) -> {
-            if (focused) glow(holder.card);
-            holder.card.animate()
+            if (focused) glow(v);
+            v.animate()
                     .scaleX(focused ? FOCUS_SCALE : 1f)
                     .scaleY(focused ? FOCUS_SCALE : 1f)
                     .translationY(focused ? -rise : 0f)
                     .translationZ(focused ? lift : 0f)
+                    .alpha(focused ? 1f : dim)
                     .setDuration(150)
                     .start();
-            v.animate().alpha(focused ? 1f : dim).setDuration(150).start();
             AppEntry app = holder.app();
             if (app != null) listener.onCardFocused(v, app, focused);
         });
@@ -155,22 +162,42 @@ final class CardAdapter extends RecyclerView.Adapter<CardAdapter.Holder> {
         // A recycled view may still carry the focus lift of the app it showed before.
         boolean focused = view.isFocused();
         float density = view.getResources().getDisplayMetrics().density;
-        holder.card.setScaleX(focused ? FOCUS_SCALE : 1f);
-        holder.card.setScaleY(focused ? FOCUS_SCALE : 1f);
-        holder.card.setTranslationY(focused ? -4 * density : 0f);
+        view.setScaleX(focused ? FOCUS_SCALE : 1f);
+        view.setScaleY(focused ? FOCUS_SCALE : 1f);
+        view.setTranslationY(focused ? -4 * density : 0f);
+        view.setTranslationZ(focused ? 12 * density : 0f);
         view.setAlpha(focused ? 1f : fillWidth ? GRID_DIM : ROW_DIM);
         // The focused card can be given a different app when the rows refresh (hiding an
         // app, say). Focus doesn't move, so tell the listener; else the hero shows the old app.
         if (focused) listener.onCardFocused(view, app, true);
     }
 
-    /** The lifted card's shadow becomes a glow in the scene's colour. */
-    static void glow(View card) {
-        if (Build.VERSION.SDK_INT < 28 || !(card.getContext() instanceof Scene.Holder)) return;
-        Scene scene = ((Scene.Holder) card.getContext()).scene();
-        card.setOutlineAmbientShadowColor(scene.key);
-        card.setOutlineSpotShadowColor(scene.key);
-        card.invalidate();
+    /** The lifted item's shadow becomes a glow in the scene's colour. */
+    static void glow(View item) {
+        if (Build.VERSION.SDK_INT < 28 || !(item.getContext() instanceof Scene.Holder)) return;
+        Scene scene = ((Scene.Holder) item.getContext()).scene();
+        item.setOutlineAmbientShadowColor(scene.key);
+        item.setOutlineSpotShadowColor(scene.key);
+        item.invalidate();
+    }
+
+    /**
+     * Shapes an item round its card: its outline (so its glow) is the card's rounded rectangle, and it scales about the
+     * card's middle, so a name under the card (on the Apps page) doesn't push the card off centre as it grows.
+     */
+    private static void cardShaped(View item, View card) {
+        float radius = card.getResources().getDimension(R.dimen.card_radius);
+        item.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(card.getLeft(), card.getTop(), card.getRight(), card.getBottom(), radius);
+            }
+        });
+        item.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            v.setPivotX((card.getLeft() + card.getRight()) / 2f);
+            v.setPivotY((card.getTop() + card.getBottom()) / 2f);
+            v.invalidateOutline();
+        });
     }
 
     /** The card's colour: the app's own, or slate for none; black is lifted a touch so it shows. */

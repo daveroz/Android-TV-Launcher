@@ -545,7 +545,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         View focused = getWindow().getDecorView().findFocus();
         View card = focused == null ? null : focused.findViewById(R.id.card);
         if (card != null) {
-            CardAdapter.glow(card);
+            CardAdapter.glow(focused); // the item round the card lifts and glows
             card.invalidate();
         }
     }

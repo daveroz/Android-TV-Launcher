@@ -40,9 +40,10 @@ glass that reads by its icy edges, one light, Futura 100, and a face.
   blink and glance about, wink when you switch tabs, smile when something starts playing, nod off
   when left alone and wake up surprised when you pick up the remote. They hold still while the
   launcher isn't on screen.
-- **Every app gets a light show** right across the screen from margin to margin, as tall as an
-  album cover, in its own colour: a wall of square lamps like the LED panels on Justice's stage,
-  in strips three wide in an upper and a lower panel. **While something plays** (in any app), it
+- **Every app gets a light show**, Worldly's Sound wall on the TV, right across the screen from
+  margin to margin, as tall as an album cover, in its own colour: a wall of square lamps like the
+  LED panels on Justice's stage, in strips three wide in an upper and a lower panel, starting and
+  ending on a whole strip at each margin. **While something plays** (in any app), it
   follows the sound: each lamp column is a part of the music, bass on the left and treble on the
   right, filling up from the bottom with it. Music players also get the LP, and their light show
   takes the album cover's colour, its music ending where the record starts. **When it's paused,
@@ -50,11 +51,15 @@ glass that reads by its icy edges, one light, Futura 100, and a face.
   its Sound Wall Simulator): air comes in on the left on a wind that gusts slowly, and turbulence
   bends and rolls it as it crosses, spreading it out towards the right. Each bit of air leaves
   light in the lamps it passes, fading over two seconds, and a lamp lights once enough air has
-  passed through it. The two blend into each other. Each lit lamp has a warm core in a deeper
-  shade of the colour (white-hot only at full strength) with a soft, diffused edge; its light
-  blooms into the gaps between lamps and in a wider glow around them, and lit panels throw soft
-  beams down. Dark lamps keep a faint ember. Behind the app's name the lamps are dimmer, so it
-  stays easy to read.
+  passed through it. The two blend into each other. The light is Worldly's, by Nova's one rule:
+  hot cores, deep blooms. Each lit lamp has a core from the colour's deep shade (dim) to its hot
+  one (bright, the colour overexposed), white-hot only at full strength, with a soft, diffused
+  edge; its light blooms into the gaps between lamps (blurred by the lamp's size, as far as
+  Worldly's) and in a wider glow around them, scatters in a haze over each lit strip and in a fog
+  lit from below, and lit panels throw soft beams down into it. Through Nova's lens: as much bloom
+  and haze as the look has, a red-orange halation round the lit lamps, and the colour fringe of a
+  lens when the look has one. Dark lamps keep a faint ember. Behind the words on the left the
+  lamps are dimmer, so they stay easy to read in any colour.
 - **Cards are crystal buttons in the app's colour:** Nova's rounded squares (12 dp corners), the
   colour a touch lighter toward the top left and deeper toward the bottom right, with a glass rim
   paler than it, and the app's logo in white (or dark, on a light colour), from
@@ -62,8 +67,8 @@ glass that reads by its icy edges, one light, Futura 100, and a face.
   apps: Netflix, YouTube, Spotify, Max, Apple TV, Plex, Kodi, VLC, Twitch, Crunchyroll, Paramount+,
   the Play Store and more. Other apps get their own primary colour and the one-colour icon
   Android 13+ apps ship for themed icons, or their own icon.
-- **Focus is the brightest thing on screen.** The focused card lifts a little, with a ring of
-  ice-white light just inside its edge (and the glass's bevel faintly inside that) and a glow of
+- **Focus is the brightest thing on screen.** The focused card lifts a little, whole, with a ring
+  of ice-white light just inside its edge (and the glass's bevel faintly inside that) and a glow of
   the colour around it; the other cards step back a little.
 - **Spaced capitals act, sentences read.** Small labels say what the hero shows, in spaced-out
   bold capitals with a hairline: NOW PLAYING — SPOTIFY, RECENTLY PLAYED — SPOTIFY, or TV APP above

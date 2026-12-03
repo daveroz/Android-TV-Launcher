@@ -43,12 +43,13 @@ public class LightShowViewTest {
     }
 
     @Test
-    public void theSquaresStayTheSameSizeAndReachFromMarginToMargin() {
+    public void wholeStripsReachFromMarginToMargin() {
         float dp = RuntimeEnvironment.getApplication().getResources().getDisplayMetrics().density;
         float[] b = view.showBounds();
-        assertEquals("columns of 17.6dp", 17.6f, (b[2] - b[0]) / dp / view.columnsForTests(), 0.05f);
+        assertEquals("whole strips of three, a dark column between them", 3, view.columnsForTests() % 4);
+        assertEquals("about a row apart", 17.6f, (b[2] - b[0]) / dp / view.columnsForTests(), 1f);
         assertEquals("10 rows, as tall as a cover", 176f, (b[3] - b[1]) / dp, 0.5f);
-        assertEquals("from the left margin", 48f, b[0] / dp, 17.6f);
+        assertEquals("from the left margin", 48f, b[0] / dp, 0.5f);
         assertEquals("to the right margin", 960f - 48f, b[2] / dp, 0.5f);
     }
 
@@ -66,7 +67,7 @@ public class LightShowViewTest {
                     float v = view.lampForTests(c, r);
                     if (v > 0.5f) lit++;
                     state.append(v > 0.5f ? '#' : '.');
-                    if (c % 4 == 0) assertEquals("the column between strips stays dark", 0f, v, 0f);
+                    if (c % 4 == 3) assertEquals("the column between strips stays dark", 0f, v, 0f);
                 }
             }
             if (before != null && !before.equals(state.toString())) changed = true;
@@ -136,7 +137,7 @@ public class LightShowViewTest {
         play(6, 3, 3, 60);
         assertTrue("treble: " + tallest(5000, 16000) + " vs bass " + tallest(40, 200), tallest(5000, 16000) > tallest(40, 200));
         // Bass on the left edge, treble at the right edge.
-        assertEquals(0, view.bandOfColumn(1));
+        assertEquals(0, view.bandOfColumn(0));
         assertEquals(SoundWave.COLUMNS - 1, view.bandOfColumn(lastLampColumn()));
     }
 

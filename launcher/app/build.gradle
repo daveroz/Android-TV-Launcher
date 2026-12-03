@@ -10,8 +10,8 @@ android {
         applicationId 'com.camdeco.launcher'
         minSdk 26
         targetSdk 35
-        versionCode 33
-        versionName '3.00'
+        versionCode 34
+        versionName '3.01'
     }
 
     // Every build must be signed with the same key, or Android refuses to install it over the

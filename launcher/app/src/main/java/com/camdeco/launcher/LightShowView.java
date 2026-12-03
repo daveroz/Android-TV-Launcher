@@ -15,26 +15,27 @@ import android.view.View;
 import android.view.animation.AnimationUtils;
 
 /**
- * The light show at the top of Home, for every app: a wall of square lamps right across the screen
- * from margin to margin, as tall as an album cover, in one colour (the focused app's, or the album
- * cover's while a song shows), like the LED panels on Justice's stage. The lamps stand in strips
- * three wide, split into an upper and a lower panel.
+ * The light show at the top of Home, for every app: Worldly's Sound wall on the TV. A wall of square lamps right
+ * across the screen from margin to margin, as tall as an album cover, in one light (the focused app's colour, or the
+ * album cover's while a song shows, Nova's ice at rest), like the LED panels on a stage. The lamps stand in strips three
+ * wide, split into an upper and a lower panel, and the wall starts and ends on a whole strip at each margin.
  *
- * While something plays, the wall follows the sound: each lamp column is a part of the music, bass
- * on the left and treble on the right, filling up from the bottom with it, rising quickly and
- * settling back gently, its top lamp fading in and out. With an LP on screen, the music's columns
- * end where the record starts and the ones behind it echo the treble. When nothing plays, or it's
- * paused, an airstream with turbulence crosses the wall ({@link Airstream}, the same as Worldly's
- * Sound widget): two streams of air flowing in from the left on a slowly gusting wind, bent and
- * rolled by large eddies, lighting the lamps they pass. The two blend into each other.
+ * While something plays, the wall follows the sound: each lamp column is a part of the music, bass on the left and
+ * treble on the right, filling up from the bottom with it, rising quickly and settling back gently, its top lamp fading
+ * in and out. With an LP on screen, the music's columns end where the record starts and the ones behind it echo the
+ * treble. When nothing plays, or it's paused, an airstream with turbulence crosses the wall ({@link Airstream}, the same
+ * as Worldly's): streams of air flowing in from the left, bent and rolled by slow, large eddies, lighting the lamps they
+ * pass, each lit lamp as bright as when the music kicks in. The two blend into each other.
  *
- * The lamps are lit as on Worldly's Sound widget: light sources in a dark, hazy room, not a brighter
- * picture. Each lit lamp has a warm core (white-hot only at full strength) with a soft, diffused
- * edge; its light blooms out around it (a tight bloom filling the gaps between lamps, and a wider
- * glow), scatters in the air over each lit strip (volumetric haze) and in a fog lit from below by
- * the wall, and lit panels throw soft beams down into it. Dark lamps keep a faint ember, caught by
- * the light of the lamps next to them, so the panels still read. Behind the text on the left the
- * lamps are dimmer, so it stays easy to read.
+ * The light is Worldly's, by Nova's one rule ({@link Scene}): hot cores, deep blooms. The lamps are light sources in a
+ * dark, hazy room, not a brighter picture: each lit lamp has a core from the light's deep shade (dim) to its hot one
+ * (bright), white-hot only at full strength, with a soft, diffused edge; its light blooms out around it (a tight bloom
+ * filling the gaps between lamps, and a wider glow), scatters in the air over each lit strip (volumetric haze) and in a
+ * fog lit from below by the wall, and lit panels throw soft beams down into it. Through the lens of Nova's {@link Look}:
+ * the bloom as strong as its bloom, the haze, fog and beams as its haze, a red-orange halation round the lit lamps as its
+ * halation, and the colour fringe of a bright light seen through a lens (red pulled left, blue right) as its fringe. Dark
+ * lamps keep a faint ember, caught by the light of the lamps next to them, so the panels still read. Behind the words on
+ * the left the lamps are dimmer, as Worldly dims lamps behind text, so the words stay easy to read.
  */
 public class LightShowView extends View {
     private static final int ROWS = 10;
@@ -43,9 +44,13 @@ public class LightShowView extends View {
     private static final int PANEL_ROWS = ROWS / 2;
     /** Each lamp's size, as a share of the pitch. */
     private static final float LAMP = 0.7f;
-    /** The haze and wide glows are drawn at this share of the view's size, the tight bloom at {@link #BLOOM}. */
+    /**
+     * The haze and wide glows are drawn at this share of the view's size. The tight bloom is drawn with pixels this
+     * share of a lamp, as Worldly's (its 7dp lamps, at 2 pixels a dp, bloom at a quarter): so it spreads as far into the
+     * gaps, for a lamp's size, on the TV's bigger lamps.
+     */
     private static final float SOFT = 1 / 8f;
-    private static final float BLOOM = 1 / 4f;
+    private static final float BLOOM = 0.29f;
     private static final long FRAME_MS = 33;
     private static final int BANDS = SoundWave.COLUMNS;
     /** Following the sound: the top lamp of each column, and the one under it, are a little softer. */
@@ -83,11 +88,10 @@ public class LightShowView extends View {
     private Scene scene = Scene.idle();
     private boolean running;
     private long lastFrame;
-    /** The airstream (the wall's own motion when it isn't following the sound), and each lamp's own warmth. */
+    /** The airstream: the wall's own motion when it isn't following the sound. */
     private Airstream air;
-    private float[] tone = new float[0];
-    /** The wall's top-left lamp space, and the pitch and size of the lamps. */
-    private float left, top, pitch, cell;
+    /** The wall's top-left corner, the distance from one lamp to the next across and down, and a lamp's size. */
+    private float left, top, pitchX, pitchY, cell;
     /** The sound: where it comes from, the levels it's heading for, and the levels on show. */
     private SoundWave source;
     private final float[] target = new float[BANDS];
@@ -176,7 +180,7 @@ public class LightShowView extends View {
 
     /** The wall's left, top, right and bottom in the view, around its lamps' spaces (for tests). */
     float[] showBounds() {
-        return new float[]{left, top, left + columns * pitch, top + ROWS * pitch};
+        return new float[]{left, top, left + columns * pitchX, top + ROWS * pitchY};
     }
 
     /** Moves the show on by this many seconds (for tests). */
@@ -189,9 +193,9 @@ public class LightShowView extends View {
         return values[row * columns + column];
     }
 
-    /** The distance from one lamp to the next (for tests). */
+    /** The distance from one lamp to the next, across (for tests). */
     float pitch() {
-        return pitch;
+        return pitchX;
     }
 
     /** How many columns the wall has (for tests). */
@@ -199,60 +203,57 @@ public class LightShowView extends View {
         return columns;
     }
 
-    /** Whether a column is a dark gap between strips: the first of every four. */
+    /** Whether a column is a dark gap between strips: the last of every four (the wall starts and ends on lamps). */
     static boolean gap(int column) {
-        return column % (STRIP + 1) == 0;
+        return column % (STRIP + 1) == STRIP;
     }
 
     /** A strip's first column. */
     private static int firstOf(int strip) {
-        return strip * (STRIP + 1) + 1;
-    }
-
-    /** How many columns a strip has: three, or fewer for the last one at the margin. */
-    private int widthOf(int strip) {
-        return Math.max(0, Math.min(STRIP, columns - firstOf(strip)));
+        return strip * (STRIP + 1);
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-        // As tall as the cover would be, level with the text, its right edge at the screen margin.
+        // As tall as the cover would be, level with the text, from margin to margin (as Worldly's wall): whole strips,
+        // as many as fit at about a row's height apart, so it always starts and ends on a full strip, never cuts one.
         float height = getResources().getDimension(R.dimen.hero_card_height);
         float margin = getResources().getDimension(R.dimen.overscan_h);
-        pitch = height / ROWS;
-        cell = pitch * LAMP;
-        // From margin to margin: as many columns as fit, right edge at the margin like the clock.
-        columns = Math.max(0, (int) ((w - 2 * margin) / pitch));
-        strips = columns <= 1 ? 0 : (columns - 2) / (STRIP + 1) + 1;
-        left = w - margin - columns * pitch;
+        float width = w - 2 * margin;
+        pitchY = height / ROWS;
+        strips = width <= pitchY ? 0 : Math.max(1, Math.round((width / pitchY + 1) / (STRIP + 1)));
+        columns = strips == 0 ? 0 : strips * (STRIP + 1) - 1;
+        pitchX = columns == 0 ? pitchY : width / columns;
+        cell = Math.min(pitchX, pitchY) * LAMP; // square lamps, each centred in its place
+        left = margin;
         top = getResources().getDimension(R.dimen.hero_top);
         values = new float[ROWS * columns];
-        tone = new float[ROWS * columns];
-        for (int i = 0; i < tone.length; i++) tone[i] = 0.82f + 0.18f * seed(i * 13 + 7);
         air = new Airstream(columns, ROWS);
         for (int i = 0; i < 60; i++) air.step(1 / 12f); // the wall starts already in motion
         panelLight = new float[strips * 2];
         stripLight = new float[strips];
         stripY = new float[strips];
         fogKey = 0;
-        // Behind the text (the left 440dp) the lamps are dimmer, brightening just past it.
+        // Behind the words (the left 440dp) the lamps are dimmer, as Worldly's are behind text, brightening just past them.
+        // Dimmer than Worldly's, as Worldly's words sit above its wall and the TV's sit on it: its hot cores are pale, and
+        // the words must stay easy to read over them in any light.
         float textRight = margin + 440 * density;
         columnStrength = new float[columns];
         soundStrength = new float[columns];
         columnBand = new int[columns];
         for (int c = 0; c < columns; c++) {
-            float x = left + (c + 0.5f) * pitch;
+            float x = left + (c + 0.5f) * pitchX;
             float t = Math.max(0f, Math.min(1f, (x - (textRight - 20 * density)) / (100 * density)));
             float ease = t * t * (3 - 2 * t);
-            columnStrength[c] = 0.45f + 0.55f * ease;
-            soundStrength[c] = 0.7f + 0.3f * ease; // the music's bass is behind the text: dim it less
+            columnStrength[c] = 0.35f + 0.65f * ease;
+            soundStrength[c] = 0.45f + 0.55f * ease; // the music's bass is under the words: dim it a little less
         }
         mapBands();
         // The haze, glows and beams spread over the whole screen (the fog reaches up to its top, the beams fall behind
         // the rows); the tight bloom stays close around the wall.
         softBounds.set(0, 0, w, h);
-        bloomBounds.set(Math.round(left - 2 * pitch), Math.round(top - 2 * pitch),
-                Math.round(left + (columns + 2) * pitch), Math.round(top + (ROWS + 2) * pitch));
+        bloomBounds.set(Math.round(left - 2 * pitchX), Math.round(top - 2 * pitchY),
+                Math.round(left + (columns + 2) * pitchX), Math.round(top + (ROWS + 2) * pitchY));
         if (soft != null) soft.recycle();
         if (bloom != null) bloom.recycle();
         soft = bloom = null;
@@ -261,10 +262,11 @@ public class LightShowView extends View {
                     Bitmap.Config.ARGB_8888);
             softCanvas = new Canvas(soft);
             softCanvas.scale(SOFT, SOFT);
-            bloom = Bitmap.createBitmap(Math.max(1, Math.round(bloomBounds.width() * BLOOM)),
-                    Math.max(1, Math.round(bloomBounds.height() * BLOOM)), Bitmap.Config.ARGB_8888);
+            float scale = 1f / Math.max(1f, cell * BLOOM);
+            bloom = Bitmap.createBitmap(Math.max(1, Math.round(bloomBounds.width() * scale)),
+                    Math.max(1, Math.round(bloomBounds.height() * scale)), Bitmap.Config.ARGB_8888);
             bloomCanvas = new Canvas(bloom);
-            bloomCanvas.scale(BLOOM, BLOOM);
+            bloomCanvas.scale(scale, scale);
             bloomCanvas.translate(-bloomBounds.left, -bloomBounds.top);
         }
     }
@@ -279,7 +281,7 @@ public class LightShowView extends View {
         float card = getResources().getDimension(R.dimen.hero_card_height);
         float edge = recordShown ? getWidth() - margin - card * 1.47f - 8 * density : Float.MAX_VALUE;
         int music = 0;
-        for (int c = 0; c < columns; c++) if (!gap(c) && left + (c + 1) * pitch <= edge) music++;
+        for (int c = 0; c < columns; c++) if (!gap(c) && left + (c + 1) * pitchX <= edge) music++;
         music = Math.max(2, music);
         int index = 0;
         for (int c = 0; c < columns; c++) {
@@ -307,27 +309,27 @@ public class LightShowView extends View {
         measurePanels();
 
         soft.eraseColor(0);
-        float gap = (pitch - cell) / 2;
-        haze();
-        // Beams from the lit panels, falling down and a little to the left into the haze.
+        Look look = Look.get();
+        float gapX = (pitchX - cell) / 2, gapY = (pitchY - cell) / 2;
+        haze(look.haze);
+        // Beams from the lit panels, falling down and a little to the left into the haze, as strong as the look's haze.
         for (int s = 0; s < strips; s++) {
-            int width = widthOf(s);
-            if (width <= 0) continue;
             for (int p = 0; p < 2; p++) {
                 float b = panelLight[s * 2 + p];
                 if (b < 0.15f) continue;
-                float x = left + (firstOf(s) + width / 2f) * pitch;
-                float y = top + (p + 1) * PANEL_ROWS * pitch - gap;
-                drawBeam(x, y, width * pitch * 2.4f, 140 * density, 0.35f * b);
+                float x = left + (firstOf(s) + STRIP / 2f) * pitchX;
+                float y = top + (p + 1) * PANEL_ROWS * pitchY - gapY;
+                drawBeam(x, y, STRIP * pitchX * 2.4f, 140 * density, Math.min(1f, 0.35f * b * look.haze));
             }
         }
-        // A wide, soft glow around every lit lamp.
+        // A wide, soft glow around every lit lamp, as strong as the look's bloom.
+        float gain = look.bloomGain(), hal = look.halationGlow();
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < columns; c++) {
                 float v = values[r * columns + c];
                 if (v < 0.08f) continue;
-                float x = left + c * pitch + gap, y = top + r * pitch + gap;
-                glowPaint.setColor(Scene.alpha(scene.deep, v * 0.3f));
+                float x = left + c * pitchX + gapX, y = top + r * pitchY + gapY;
+                glowPaint.setColor(Scene.alpha(scene.deep, v * 0.3f * gain));
                 rect.set(x - 1.8f * cell, y - 1.8f * cell, x + 2.8f * cell, y + 2.8f * cell);
                 softCanvas.drawBitmap(sprite, null, rect, glowPaint);
             }
@@ -339,31 +341,54 @@ public class LightShowView extends View {
         float spread = cell * 0.12f;
         boolean anyLit = false;
         bloom.eraseColor(0);
+        if (hal > 0f) { // halation: a red-orange glow round the lit lamps, just past their bloom (under it)
+            float out = cell * 0.45f;
+            for (int r = 0; r < ROWS; r++) {
+                for (int c = 0; c < columns; c++) {
+                    float v = values[r * columns + c];
+                    if (v < 0.08f) continue;
+                    float x = left + c * pitchX + gapX, y = top + r * pitchY + gapY;
+                    bloomLamp.setColor(Scene.alpha(Optics.HALATION, Math.min(1f, 0.32f * v * hal)));
+                    bloomCanvas.drawRect(x - out, y - out, x + cell + out, y + cell + out, bloomLamp);
+                }
+            }
+        }
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < columns; c++) {
                 float v = values[r * columns + c];
                 if (v < 0.08f) continue;
-                float x = left + c * pitch + gap, y = top + r * pitch + gap;
-                bloomLamp.setColor(Scene.alpha(scene.deep, 0.95f * v));
+                float x = left + c * pitchX + gapX, y = top + r * pitchY + gapY;
+                bloomLamp.setColor(Scene.alpha(scene.deep, Math.min(1f, 0.95f * v * gain)));
                 bloomCanvas.drawRect(x - spread, y - spread, x + cell + spread, y + cell + spread, bloomLamp);
                 anyLit = true;
             }
         }
         if (anyLit) canvas.drawBitmap(bloom, null, bloomBounds, bloomPaint);
 
-        // The lamps. Lit: a warm core (deeper when dim, hot when bright, white-hot only at the very top), its edge
-        // softened by a faint skirt of its light. Dark: a faint ember, catching the light of the lamps around it.
+        // The lamps. Lit: a core from the deep shade (dim) to the hot one (bright), white-hot only at the very top, its
+        // edge softened by a faint skirt of its light, and the lens's fringe on the bright ones. Dark: a faint ember,
+        // catching the light of the lamps around it.
         int ember = Scene.mix(scene.deep, 0xFF000000, 0.3f);
         float round = cell * 0.18f, skirt = cell * 0.16f;
+        float apart = Math.min(cell * 0.14f, look.fringeDp * density * 0.9f), fringe = look.fringe * 0.55f;
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < columns; c++) {
                 if (gap(c)) continue; // the dark column between strips
                 float v = values[r * columns + c];
-                float x = left + c * pitch + gap, y = top + r * pitch + gap;
+                float x = left + c * pitchX + gapX, y = top + r * pitchY + gapY;
                 if (v < 0.02f) {
                     emberPaint.setColor(Scene.alpha(ember, 0.03f + 0.2f * spill(r, c)));
                     canvas.drawRect(x, y, x + cell, y + cell, emberPaint);
                     continue;
+                }
+                if (fringe > 0f && v > 0.25f) { // the lens's fringe: red pulled left, blue pulled right
+                    float f = fringe * (v - 0.25f) / 0.75f;
+                    lamp.setColor(Scene.alpha(Lens.RED, f));
+                    rect.set(x - apart, y, x + cell - apart, y + cell);
+                    canvas.drawRoundRect(rect, round, round, lamp);
+                    lamp.setColor(Scene.alpha(Lens.BLUE, f));
+                    rect.set(x + apart, y, x + cell + apart, y + cell);
+                    canvas.drawRoundRect(rect, round, round, lamp);
                 }
                 lamp.setColor(Scene.alpha(scene.deep, 0.35f * v));
                 rect.set(x - skirt, y - skirt, x + cell + skirt, y + cell + skirt);
@@ -381,31 +406,30 @@ public class LightShowView extends View {
     }
 
     /**
-     * The light the wall scatters into the air: a fog lit from below by the whole wall (strongest at its foot, fading
-     * up to the top of the screen and down behind the rows, so the dark around it is never quite black while it's
-     * lit), and a haze around each lit strip's light, reaching up past its top into the dark.
+     * The light the wall scatters into the air, as much as the look's {@code haze}: a fog lit from below by the whole
+     * wall (strongest at its foot, fading up to the top of the screen and down behind the rows, so the dark around it is
+     * never quite black while it's lit), and a haze around each lit strip's light, reaching up past its top into the dark.
      */
-    private void haze() {
+    private void haze(float haze) {
         float all = 0f;
         for (int s = 0; s < strips; s++) all += stripLight[s];
         all /= Math.max(1, strips);
         if (fogKey != scene.key) {
             fogKey = scene.key;
-            float wallBottom = top + ROWS * pitch, below = wallBottom + 200 * density;
+            float wallBottom = top + ROWS * pitchY, below = wallBottom + 200 * density;
             fogPaint.setShader(new LinearGradient(0, 0, 0, below,
                     new int[]{Scene.alpha(scene.deep, 0.12f), Scene.alpha(scene.deep, 0.45f), scene.deep,
                             scene.deep & 0x00FFFFFF},
                     new float[]{0f, top / below, wallBottom / below, 1f}, Shader.TileMode.CLAMP));
         }
-        fogPaint.setAlpha(Math.round(255 * Math.min(0.24f, 0.08f + 0.4f * all)));
+        fogPaint.setAlpha(Math.round(255 * Math.min(Math.min(1f, 0.24f * haze), (0.08f + 0.4f * all) * haze)));
         softCanvas.drawRect(softBounds, fogPaint);
         for (int s = 0; s < strips; s++) {
             float light = stripLight[s];
-            int width = widthOf(s);
-            if (light < 0.03f || width <= 0) continue;
-            float x = left + (firstOf(s) + width / 2f) * pitch;
-            float rx = STRIP * pitch * 2.2f, ry = Math.max(ROWS * pitch * 0.6f, 5 * pitch);
-            glowPaint.setColor(Scene.alpha(scene.deep, Math.min(0.6f, 0.8f * light)));
+            if (light < 0.03f) continue;
+            float x = left + (firstOf(s) + STRIP / 2f) * pitchX;
+            float rx = STRIP * pitchX * 2.2f, ry = Math.max(ROWS * pitchY * 0.6f, 5 * pitchY);
+            glowPaint.setColor(Scene.alpha(scene.deep, Math.min(Math.min(1f, 0.6f * haze), 0.8f * light * haze)));
             rect.set(x - rx, stripY[s] - ry, x + rx, stripY[s] + ry);
             softCanvas.drawBitmap(sprite, null, rect, glowPaint);
         }
@@ -465,41 +489,34 @@ public class LightShowView extends View {
     /** Each panel's average light, for its beam, and each strip's light and its middle, for the haze. */
     private void measurePanels() {
         for (int s = 0; s < strips; s++) {
-            int width = widthOf(s);
             float all = 0f, at = 0f;
             for (int r = 0; r < ROWS; r++) {
-                for (int k = 0; k < width; k++) {
+                for (int k = 0; k < STRIP; k++) {
                     float v = values[r * columns + firstOf(s) + k];
                     all += v;
                     at += v * r;
                 }
             }
-            stripLight[s] = width == 0 ? 0f : all / (width * ROWS);
-            stripY[s] = top + (all > 0f ? at / all + 0.5f : ROWS) * pitch;
+            stripLight[s] = all / (STRIP * ROWS);
+            stripY[s] = top + (all > 0f ? at / all + 0.5f : ROWS) * pitchY;
             for (int p = 0; p < 2; p++) {
                 float sum = 0f;
-                int count = 0;
                 for (int r = p * PANEL_ROWS; r < (p + 1) * PANEL_ROWS; r++) {
-                    for (int k = 0; k < STRIP; k++) {
-                        int c = s * (STRIP + 1) + 1 + k;
-                        if (c >= columns) continue;
-                        sum += values[r * columns + c];
-                        count++;
-                    }
+                    for (int k = 0; k < STRIP; k++) sum += values[r * columns + firstOf(s) + k];
                 }
-                panelLight[s * 2 + p] = count == 0 ? 0f : sum / count;
+                panelLight[s * 2 + p] = sum / (STRIP * PANEL_ROWS);
             }
         }
     }
 
-    /** Every lamp's strength for now from the airstream: each takes its own warmth, and is dimmer behind the text. */
+    /**
+     * Every lamp's strength for now from the airstream, dimmer behind the words. Lit lamps are as bright as the music's,
+     * with no dimming of their own, so the wall is as bright between songs as during them.
+     */
     private void light() {
         for (int c = 0; c < columns; c++) {
             if (gap(c)) continue;
-            for (int r = 0; r < ROWS; r++) {
-                int i = r * columns + c;
-                values[i] = air.at(r, c) * tone[i] * columnStrength[c];
-            }
+            for (int r = 0; r < ROWS; r++) values[r * columns + c] = air.at(r, c) * columnStrength[c];
         }
     }
 
@@ -529,11 +546,5 @@ public class LightShowView extends View {
         }
         bitmap.setPixels(pixels, 0, w, 0, 0, w, h);
         return bitmap;
-    }
-
-    /** A fixed pseudo-random number. */
-    private static float seed(int i) {
-        double s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
-        return (float) (s - Math.floor(s));
     }
 }
