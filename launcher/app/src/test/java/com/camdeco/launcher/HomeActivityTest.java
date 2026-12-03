@@ -844,10 +844,49 @@ public class HomeActivityTest {
         assertNotNull(home.soundWave.visualizerForTests()); // still listening
         assertFalse(home.hero.showsRecord()); // only the music app gets the LP
 
-        // On Apps, nothing follows the sound, so Deco stops listening.
+        // On Apps the light show isn't there, but Deco keeps listening: Nova's face, in the top bar, nods along (3.02).
         home.findViewById(R.id.tab_apps).requestFocus();
         idle();
-        assertNull(home.soundWave.visualizerForTests());
+        assertNotNull(home.soundWave.visualizerForTests());
+    }
+
+    @Test
+    public void novaNodsAlongToTheSongOnEitherPageAndListensAfreshForTheNext() throws Exception {
+        // the visualizer's frames 50 ms apart, as on a TV (not the clock jumped ahead to finish a blink)
+        org.robolectric.shadows.ShadowChoreographer.setPaused(true);
+        allowListening();
+        installApp("com.spotify.tv.android", "Spotify", Intent.CATEGORY_LEANBACK_LAUNCHER);
+        HomeActivity home = start().get();
+        MediaController spotify = play("com.spotify.tv.android", "Midnight City", "M83", cover());
+        home.findViewById(R.id.tab_apps).requestFocus();
+        idle();
+        ShadowVisualizer audio = org.robolectric.shadow.api.Shadow.extract(home.soundWave.visualizerForTests());
+        long start = android.os.SystemClock.uptimeMillis();
+        java.util.Random r = new java.util.Random(12);
+        audio.setSource(new ShadowVisualizer.VisualizerSource() {
+            @Override
+            public int getSamplingRate() {
+                return 44100000;
+            }
+
+            @Override
+            public int getFft(byte[] fft) {
+                byte[] frame = NodTest.frame((android.os.SystemClock.uptimeMillis() - start) / 1000.0, r);
+                System.arraycopy(frame, 0, fft, 0, Math.min(fft.length, frame.length));
+                return android.media.audiofx.Visualizer.SUCCESS;
+            }
+        });
+        for (int i = 0; i < 14 * 20; i++) {
+            audio.triggerDataCapture();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50));
+        }
+        assertEquals(NodTest.BPM, home.soundWave.beat().bpm(), 1.5);
+        assertEquals("nodding along on Apps", 1f, home.face.noddingForTests(), 0f);
+
+        // The next song: its beat is listened for afresh, rather than the last one's nodded to.
+        assertTrue(home.soundWave.beat().steady(android.os.SystemClock.uptimeMillis()));
+        resend(spotify, "Wait", "M83", cover());
+        assertFalse(home.soundWave.beat().steady(android.os.SystemClock.uptimeMillis()));
     }
 
     @Test
