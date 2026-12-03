@@ -46,8 +46,9 @@ import java.util.function.Consumer;
  * with their shows, and whatever is playing gets its own row. The Apps tab shows every app in a
  * grid, where the order can be changed.
  *
- * Everything sits on a stage in haze (StageView), lit by a scene: on Home, the colours of the
- * focused app or of the album cover playing; on Apps, amber house light.
+ * It's drawn in Nova, Worldly's visual language: a black room (StageView) lit by a scene, the colour of the focused
+ * app or of the album cover playing (Nova's ice at rest); chrome of deep navy glass with the remote's focus lit in ice
+ * ({@link Glass}); Futura 100; and Nova's face in the top bar.
  */
 public class HomeActivity extends Activity implements CardAdapter.Listener, Scene.Holder {
     static final int COLUMNS = 5;
@@ -81,10 +82,12 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     private TextView hint;
     private TabBar tabs;
     private StageView stage;
+    /** Nova's face in the top bar: it wakes with the remote and smiles at a new song. */
+    private Face face;
     private TextView appsCount;
     /** The light on screen, and Home's light (kept while the Apps page shows house light). */
-    private Scene scene = Scene.promise();
-    private Scene homeScene = Scene.promise();
+    private Scene scene = Scene.idle();
+    private Scene homeScene = Scene.idle();
     /** The title of the row whose card has focus, lit in the scene's colour. */
     private TextView activeRowTitle;
     private View tabHome;
@@ -258,6 +261,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         nowPlaying.start(); // also picks up notification access granted while we were away
         hero.resume();
         stage.setRunning(true);
+        face.setRunning(true);
         resumed = true;
         syncWave();
     }
@@ -268,6 +272,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         nowPlaying.stop();
         hero.pause();
         stage.setRunning(false);
+        face.setRunning(false);
         resumed = false;
         syncWave();
         super.onPause();
@@ -364,6 +369,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         page = newPage;
         boolean home = newPage == PAGE_HOME;
         tabs.setSelectedTab(home ? tabHome : tabApps);
+        face.flash("wink", 900);
         rows.setVisibility(home ? View.VISIBLE : View.GONE);
         appsPage.setVisibility(home ? View.GONE : View.VISIBLE);
         hero.setVisible(home);
@@ -450,7 +456,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
             if (v.getId() == R.id.row_root) {
                 TextView title = v.findViewById(R.id.row_title);
                 title.setActivated(focused);
-                title.setTextColor(focused ? scene.label : getColor(R.color.muted));
+                title.setTextColor(focused ? scene.label : getColor(R.color.off));
                 if (focused) activeRowTitle = title;
                 else if (activeRowTitle == title) activeRowTitle = null;
                 break;
@@ -533,13 +539,13 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         scene = newScene;
         stage.setScene(newScene);
         hero.setScene(newScene);
-        Glass.setLight(newScene.key);
+        Glass.setLight(newScene);
         ((TextView) findViewById(R.id.apps_label)).setTextColor(newScene.label);
         if (activeRowTitle != null) activeRowTitle.setTextColor(newScene.label);
         View focused = getWindow().getDecorView().findFocus();
         View card = focused == null ? null : focused.findViewById(R.id.card);
         if (card != null) {
-            CardAdapter.glow(card);
+            CardAdapter.glow(focused); // the item round the card lifts and glows
             card.invalidate();
         }
     }
@@ -560,7 +566,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         Bitmap art = track.art;
         if (art == null || Hero.isWide(art.getWidth(), art.getHeight())) { // no cover, or a video: the app's colour
             AppEntry app = findApp(track.packageName);
-            setHomeScene(app != null ? Scene.of(app.colour) : Scene.promise());
+            setHomeScene(app != null ? Scene.of(app.colour) : Scene.idle());
             return;
         }
         if (loader.isShutdown()) return;
@@ -578,7 +584,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         if (isDestroyed() || !heroShowsTrack || track == null || track.art != null) return;
         sceneArt = null;
         AppEntry app = findApp(track.packageName);
-        setHomeScene(app != null ? Scene.of(app.colour) : Scene.promise());
+        setHomeScene(app != null ? Scene.of(app.colour) : Scene.idle());
     }
 
     private AppEntry findApp(String packageName) {
@@ -710,6 +716,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
             return;
         }
         npBar.setVisibility(View.VISIBLE);
+        if (playerSong == null && track.playing) face.flash("happy", 1800); // something started playing
         npTitle.setText(track.artist != null ? track.title + " · " + track.artist : track.title);
         if (track.art != null) {
             main.removeCallbacks(playerIconInstead);
@@ -951,6 +958,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        if (down && face != null) face.touch(); // the remote wakes the face
         if (movingPackage != null && isMoveKey(code)) {
             if (down) {
                 int sideways = appsGrid.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
@@ -1042,29 +1050,31 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     }
 
     /**
-     * The chrome as LotoLab draws it ({@link Glass}): the tab pill and the message pill are glass, the current tab a
-     * lighter lens, focus lit in the house cyan, the remote's keys and the version small lenses, and the DECO mark's
-     * light a lamp. Film grain lies over the whole screen.
+     * The chrome in Nova ({@link Glass}): the tab pill and the message pill are navy glass, the current tab raised off
+     * it, the remote's focus lit in ice, the remote's keys and the version small key caps of glass, and Nova's face in
+     * a disc of dark glass with a crystal ring beside the mark.
      */
     private void dressChrome() {
         float d = getResources().getDisplayMetrics().density, pill = 999 * d;
-        tabs.setBackground(new Glass.Pane(this, pill, Glass.Tone.PANE));
+        tabs.setBackground(new Glass.Card(this, pill));
         tabHome.setBackground(Glass.control(this, pill, true));
         tabApps.setBackground(Glass.control(this, pill, true));
         for (int id : new int[]{R.id.tab_store, R.id.tab_settings, R.id.np_open, R.id.np_play, R.id.np_next}) {
             findViewById(id).setBackground(Glass.control(this, pill, false));
         }
-        hint.setBackground(new Glass.Pane(this, pill, Glass.Tone.PANE));
+        hint.setBackground(new Glass.Card(this, pill));
         for (int id : new int[]{R.id.hero_version, R.id.hero_ok_key, R.id.hero_hold_key}) {
-            findViewById(id).setBackground(new Glass.Pane(this, 4 * d, Glass.Tone.LENS));
+            findViewById(id).setBackground(Glass.dark(this, 7 * d));
         }
-        findViewById(R.id.mark_lamp).setBackground(new Glass.Lamp(getColor(R.color.led)));
-        ((android.view.ViewGroup) findViewById(R.id.root)).addView(new StageView.Film(this),
-                new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+        android.widget.FrameLayout badge = findViewById(R.id.face_badge);
+        badge.setBackground(Glass.disc(this));
+        badge.setForeground(Glass.ring(this));
+        face = new Face(this);
+        badge.addView(face, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
-    /** A short message in a glass pill at the bottom of the screen. */
+    /** A short message in a pill of navy glass at the bottom of the screen. */
     private void showHint(int message) {
         hint.setText(message);
         hint.animate().cancel();

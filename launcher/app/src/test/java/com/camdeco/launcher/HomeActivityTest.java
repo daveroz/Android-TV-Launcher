@@ -328,7 +328,7 @@ public class HomeActivityTest {
         assertEquals(home.scene().key, home.hero.showColour());
         // Its card: Netflix's own red, with its logo in white.
         View card = card(home, 0, 0).findViewById(R.id.card);
-        assertEquals(0xFFE50914, ((android.graphics.drawable.GradientDrawable) card.getBackground()).getColor().getDefaultColor());
+        assertEquals(0xFFE50914, ((Glass.Button) card.getBackground()).colour());
         android.widget.ImageView logo = card.findViewById(R.id.logo);
         assertNotNull(logo.getDrawable());
         assertEquals(android.graphics.Color.WHITE, logo.getImageTintList().getDefaultColor());
@@ -423,12 +423,11 @@ public class HomeActivityTest {
         idle();
         // YouTube has a brand logo: its red, with a white glyph.
         View youtube = card(home, 0, 2).findViewById(R.id.card);
-        assertEquals(0xFFFF0000, ((android.graphics.drawable.GradientDrawable) youtube.getBackground()).getColor().getDefaultColor());
+        assertEquals(0xFFFF0000, ((Glass.Button) youtube.getBackground()).colour());
         assertNotNull(((android.widget.ImageView) youtube.findViewById(R.id.logo)).getImageTintList());
         // Prime Video has none here and no colour of its own in this test: a slate card with its icon.
         View prime = card(home, 0, 1).findViewById(R.id.card);
-        android.graphics.drawable.GradientDrawable shape = (android.graphics.drawable.GradientDrawable) prime.getBackground();
-        assertEquals(CardAdapter.cardColour(AppColors.NONE), shape.getColor().getDefaultColor());
+        assertEquals(CardAdapter.cardColour(AppColors.NONE), ((Glass.Button) prime.getBackground()).colour());
         // Every brand logo is a drawable that loads.
         for (String pkg : new String[]{NETFLIX, YOUTUBE, VLC, "com.spotify.tv.android", "com.android.vending", "com.plexapp.android"}) {
             assertNotNull(pkg, home.getDrawable(Brands.of(pkg).logo));

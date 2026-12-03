@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Top bar and menus: white with focus, light for the current tab, otherwise quiet. -->
+<!-- Top bar and menus: near black on the lit focus, white for the current tab, otherwise a quiet slate. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="#FFFFFF" android:state_focused="true" />
-    <item android:color="@color/text" android:state_selected="true" />
-    <item android:color="@color/icon_soft" />
+    <item android:color="@color/ink" android:state_focused="true" />
+    <item android:color="@color/on" android:state_selected="true" />
+    <item android:color="@color/off" />
 </selector>

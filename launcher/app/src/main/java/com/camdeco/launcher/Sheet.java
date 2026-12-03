@@ -10,7 +10,7 @@ import android.widget.TextView;
 
 import java.util.List;
 
-/** Menus and questions, on a floating card of LotoLab's glass, focus lit on it ({@link Glass}). */
+/** Menus and questions, on a floating card of Nova's navy glass, the remote's focus lit in ice ({@link Glass}). */
 final class Sheet {
     interface OnPick {
         void onPick(int which);
@@ -73,7 +73,7 @@ final class Sheet {
         Dialog dialog = new Dialog(activity, R.style.Theme_Launcher_Sheet);
         dialog.setContentView(R.layout.sheet);
         float d = activity.getResources().getDisplayMetrics().density;
-        dialog.findViewById(R.id.sheet_card).setBackground(new Glass.Pane(activity, 20 * d, Glass.Tone.PANE));
+        dialog.findViewById(R.id.sheet_card).setBackground(new Glass.Card(activity, 22 * d));
         ((TextView) dialog.findViewById(R.id.sheet_title)).setText(title);
         if (message != null) {
             TextView text = dialog.findViewById(R.id.sheet_message);
@@ -87,7 +87,7 @@ final class Sheet {
         TextView row = (TextView) LayoutInflater.from(rows.getContext())
                 .inflate(R.layout.sheet_row, rows, false);
         row.setText(label);
-        row.setBackground(Glass.control(rows.getContext(), 12 * rows.getResources().getDisplayMetrics().density, false));
+        row.setBackground(Glass.control(rows.getContext(), 14 * rows.getResources().getDisplayMetrics().density, false));
         rows.addView(row);
         return row;
     }

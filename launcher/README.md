@@ -11,34 +11,39 @@ light takes each app's own colours.*
 
 ## Design
 
-**Light in fog.** The whole launcher sits on a dark stage in haze, after Justice's IRIS light shows
-(sharp lights cutting through heavy fog) with the restraint of Blade Runner 2049's screens
-(hairlines, few elements, a lot of empty space).
+**Nova**, Worldly's visual language, as LotoLab and SAB Monitor have it: a black room, deep navy
+glass that reads by its icy edges, one light, Futura 100, and a face.
 
-- **Every light has two parts:** a sharp core drawn at full detail, and a soft glow drawn at 1/8
-  of the screen's size and stretched across it, so it spreads like light in fog. Fog banks drift
-  slowly behind everything and keep moving even when the music stops. A fine grain keeps the haze
-  smooth, and a faint film grain, lighter and darker specks, lies over the whole screen.
+- **A black room, lit in one colour.** Two soft washes of the light drift slowly in the dark, a
+  stronger one high on the right behind the cover and a fainter one low on the left, and swell a
+  little with the bass. No haze, no rig, no film: the glass and the light show carry the rest.
 - **One colour and white, never more.** The light is the primary colour of what's in focus: the
-  focused app's own colour, or the main colour of the album cover playing. Apps and covers with no
-  real colour (black, grey, white) get a cool white light.
-- **The background is a quiet light show,** the same on Home and Apps. Two washes of the colour
-  drift slowly and swell a little with the bass, and a row of small lamps far overhead runs a
-  slow chase, like a lighting rig seen through haze.
+  focused app's own colour, or the main colour of the album cover playing. Its shades follow
+  Nova's rule: deeper where its glow fades into the dark (each channel to the power 1.25), hot at a
+  lamp's core (the colour overexposed, with a third of white). Apps and covers with no real colour
+  (black, grey, white) get a cool white; before anything has focus, the light is Nova's own: ice
+  (`#8FCBFF`, deep `#2F7FE8`, hot `#E9F6FF`).
 - **Layout after the Apple TV app.** A light show runs right across the hero for every app, with
   the focused app's name on the left; music players also show the album cover as an LP on the right
-  (videos don't show a picture, just the light show). A glass pill of
-  tabs sits at the top, the DECO mark (its light a small lamp) on the left and the clock on the
-  right. Rows of cards run along the bottom, and the next row peeks in.
-- **Glass after LotoLab.** The tab pill, the menus and the message pill are panes of dark glass,
-  drawn as LotoLab draws them: a charcoal body with a sheen across the top, depth at the bottom, a
-  fine grain, and a bright rim that's warmest where the light falls on it. The stage's light
-  falls on the glass in the scene's colour, so the panes take on the focused app's or the album
-  cover's colour. The current tab is a lighter lens of glass, and the remote's keys (OK, HOLD OK)
-  and the version are small lenses.
-- **Every app gets a light show** right across the screen from margin to margin, as tall as an
-  album cover, in its own colour: a wall of square lamps like the LED panels on Justice's stage,
-  in strips three wide in an upper and a lower panel. **While something plays** (in any app), it
+  (videos don't show a picture, just the light show). A pill of glass with the tabs sits at the
+  top, Nova's face and the DECO mark on the left and the clock in polished silver on the right.
+  Rows of cards run along the bottom, and the next row peeks in.
+- **Navy glass.** The tab pill, the menus and the message pill are Nova's cards: deep navy
+  (`#090B12`, nearly opaque) with a fine frost, an icy rim brightest at the top left, a bevel just
+  inside it, a single glint at that corner, and a hint of the light toward the right. The current
+  tab is raised off the glass, as on Nova's segmented control, in white; the others are a quiet
+  slate. The remote's keys (OK, HOLD OK) and the version are small key caps of glass.
+- **Focus is lit.** In the top bar and the menus, what the remote is on is solid in the ice light
+  with a paler glass rim and near-black text, as Nova's lit buttons. It fills its bounds exactly,
+  so the focused tab is never bigger than the others.
+- **The face.** Nova's robot eyes sit in a disc of dark glass with a crystal ring, top left. They
+  blink and glance about, wink when you switch tabs, smile when something starts playing, nod off
+  when left alone and wake up surprised when you pick up the remote. They hold still while the
+  launcher isn't on screen.
+- **Every app gets a light show**, Worldly's Sound wall on the TV, right across the screen from
+  margin to margin, as tall as an album cover, in its own colour: a wall of square lamps like the
+  LED panels on Justice's stage, in strips three wide in an upper and a lower panel, starting and
+  ending on a whole strip at each margin. **While something plays** (in any app), it
   follows the sound: each lamp column is a part of the music, bass on the left and treble on the
   right, filling up from the bottom with it. Music players also get the LP, and their light show
   takes the album cover's colour, its music ending where the record starts. **When it's paused,
@@ -46,30 +51,34 @@ light takes each app's own colours.*
   its Sound Wall Simulator): air comes in on the left on a wind that gusts slowly, and turbulence
   bends and rolls it as it crosses, spreading it out towards the right. Each bit of air leaves
   light in the lamps it passes, fading over two seconds, and a lamp lights once enough air has
-  passed through it. The two blend into each other. The lamps are lit as on Worldly's Sound
-  widget: light sources in a dark, hazy room rather than a brighter picture. Each lit lamp has a
-  warm core in a deeper shade of the colour (white-hot only at full strength) with a soft,
-  diffused edge; its light blooms into the gaps between lamps and in a wider glow around them,
-  scatters in a haze over each lit strip and in a fog lit from below by the wall, and lit panels
-  throw soft beams down into it. Dark lamps keep a faint ember, catching the light of the lamps
-  next to them. Behind the app's name the lamps are dimmer, so it stays easy to read.
-- **Cards are one solid colour with a logo that matches the others:** the app's brand colour with
-  its logo in white (or dark, on a light colour), from [Simple Icons](https://simpleicons.org)
-  (CC0; each brand belongs to its owner) for about 40 TV apps: Netflix, YouTube, Spotify, Max,
-  Apple TV, Plex, Kodi, VLC, Twitch, Crunchyroll, Paramount+, the Play Store and more. Other apps
-  get their own primary colour and the one-colour icon Android 13+ apps ship for themed icons, or
-  their own icon.
-- **Small labels** say what the hero shows, in spaced-out capitals with a hairline:
-  NOW PLAYING — SPOTIFY, RECENTLY PLAYED — SPOTIFY, or TV APP above an app's name. Row titles have a hairline
-  that fades out to the right, and light up in the colour while one of their cards has focus.
-- **Focus is the brightest thing on screen.** The focused card lifts a little, with a thin white
-  edge and a glow of the colour around it; the other cards step back a little. In the top bar and
-  menus, focus is lit glass, as in LotoLab: a cyan wash, a soft glow inside the edge, a glint at
-  the top and a bright cyan rim.
+  passed through it. The two blend into each other. The light is Worldly's, by Nova's one rule:
+  hot cores, deep blooms. Each lit lamp has a core from the colour's deep shade (dim) to its hot
+  one (bright, the colour overexposed), white-hot only at full strength, with a soft, diffused
+  edge; its light blooms into the gaps between lamps (blurred by the lamp's size, as far as
+  Worldly's) and in a wider glow around them, scatters in a haze over each lit strip and in a fog
+  lit from below, and lit panels throw soft beams down into it. Through Nova's lens: as much bloom
+  and haze as the look has, a red-orange halation round the lit lamps, and the colour fringe of a
+  lens when the look has one. Dark lamps keep a faint ember. Behind the words on the left the
+  lamps are dimmer, so they stay easy to read in any colour.
+- **Cards are crystal buttons in the app's colour:** Nova's rounded squares (12 dp corners), the
+  colour a touch lighter toward the top left and deeper toward the bottom right, with a glass rim
+  paler than it, and the app's logo in white (or dark, on a light colour), from
+  [Simple Icons](https://simpleicons.org) (CC0; each brand belongs to its owner) for about 40 TV
+  apps: Netflix, YouTube, Spotify, Max, Apple TV, Plex, Kodi, VLC, Twitch, Crunchyroll, Paramount+,
+  the Play Store and more. Other apps get their own primary colour and the one-colour icon
+  Android 13+ apps ship for themed icons, or their own icon.
+- **Focus is the brightest thing on screen.** The focused card lifts a little, whole, with a ring
+  of ice-white light just inside its edge (and the glass's bevel faintly inside that) and a glow of
+  the colour around it; the other cards step back a little.
+- **Spaced capitals act, sentences read.** Small labels say what the hero shows, in spaced-out
+  bold capitals with a hairline: NOW PLAYING — SPOTIFY, RECENTLY PLAYED — SPOTIFY, or TV APP above
+  an app's name. Row titles have a hairline that fades out to the right, and take the light while
+  one of their cards has focus. Everything you read is in sentence case.
 - **Icons are thin lines** (1.6 on a 24 grid, rounded joins); only the play controls are filled.
-- **Type is Carbon+**, the same as Worldly and SAB Monitor: bold for titles, labels and the clock.
-  Colours: night `#05070B`, panels `#0B1220`, text `#EEF4F8` / `#C9D4DD` / `#8FA0B3`, hairlines at
-  12% cyan, LED cores `#ECF6FF`.
+- **Type is Futura 100**, Nova's: Text Medium for what you read, Bold for titles, labels and the
+  clock. Colours: the room `#000000`, glass `#090B12` with an ice rim `#E2EEFF`, text `#EEF4F8` /
+  `#C9D4DD` / `#8FA0B3`, chosen `#F4F7FA` and not `#7D8899`, ink on lit things `#0B0D12`. Amber
+  `#EB9438` would mean "needs a look" and green `#34D399` "fine"; nothing else is coloured.
 
 | An app in focus | Apps page | Settings |
 |---|---|---|
@@ -79,17 +88,20 @@ light takes each app's own colours.*
 
 <img src="docs/icon.png" width="128" alt="Deco Launcher icon">
 
-Part of the same icon family as Worldly and SAB Monitor: the graphite rounded square with the
-slanted slate street-map grid, vignette and thin border, and a dark disc with an amber ring.
-Deco's emblem is an amber TV showing a grid of app tiles. The focused tile is amber with the
-family's white ring, and the cyan, green and yellow dots are the family's accent dots.
+Nova's crystal icon, as Worldly's globe, LotoLab's ball and SAB Monitor's radar: a ball of clear
+crystal on deep space, its bevel lit icy toward the top left and warm toward the bottom right,
+with an icy glint and an anamorphic streak at its top left and a warm one with halation at its
+bottom right. Inside, a TV: its screen cut in clear glass, on it a wall of lamps in the ice light
+(Deco's light show, its tallest lamps white-hot), standing on a foot of polished silver.
 
 - It's an adaptive icon, so it works in any shape the system uses (circle, rounded square), and it
-  has a one-colour layer for Android's themed icons.
-- The TV banner (what Google TV shows in its apps row) uses the same art with "Deco" in Carbon+.
-- The sources are the SVGs in [`assets/`](assets). To redraw the PNG/WebP files after editing
-  them, run `node assets/render-icons.js && python3 assets/to-webp.py` (needs Playwright with
-  Chromium, and Pillow).
+  has a one-colour layer for Android's themed icons (the ball, the screen, its lit lamps and the
+  stand).
+- The TV banner (what Google TV shows in its apps row) has the ball on the left and DECO in
+  polished silver Futura, with LAUNCHER in ice under it.
+- Everything is drawn by [`assets/make_icon.py`](assets/make_icon.py) (needs numpy and Pillow):
+  run `python3 assets/make_icon.py` from the launcher folder to redraw the layers, the themed
+  icon, the banner and `docs/icon.png`.
 
 ## What it does
 

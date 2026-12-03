@@ -85,7 +85,7 @@ public class RecordView extends View {
     private final RectF dst = new RectF();
     private final Rect bounds = new Rect();
     /** The scene's light: the sleeve glows in it, and its light inside the sleeve is this colour. */
-    private Scene light = Scene.promise();
+    private Scene light = Scene.idle();
     /** The colour and sleeve the inside light and the seam were made for. */
     private String insideKey = "";
 
@@ -133,7 +133,7 @@ public class RecordView extends View {
         insidePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
         mouthPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
         labelLightPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
-        setLight(Scene.promise());
+        setLight(Scene.idle());
     }
 
     /**
