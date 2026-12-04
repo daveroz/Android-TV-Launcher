@@ -831,10 +831,10 @@ public class HomeActivityTest {
         float bass = average(levels, 40, 250), voice = average(levels, 250, 4000), treble = average(levels, 4000, 16000);
         assertTrue("treble leads: " + bass + " " + voice + " " + treble, treble > bass && treble > voice);
 
-        // The menu says so.
+        // The menu says so, and that Nova is listening for a beat (3.03).
         home.findViewById(R.id.tab_settings).performClick();
         choose("Audio visualizer: On");
-        assertTrue(sheetMessage().contains("it follows the music."));
+        assertTrue(sheetMessage().contains("it follows the music. Nova is listening for the beat"));
         choose("Close");
 
         // Other apps' cards follow the music too, in their own colour.
@@ -882,6 +882,15 @@ public class HomeActivityTest {
         }
         assertEquals(NodTest.BPM, home.soundWave.beat().bpm(), 1.5);
         assertEquals("nodding along on Apps", 1f, home.face.noddingForTests(), 0f);
+        // the visualizer's menu says so, with the tempo
+        home.findViewById(R.id.tab_settings).performClick();
+        choose("Audio visualizer: On");
+        assertTrue(sheetMessage(), sheetMessage().contains("Nova is nodding along at 120 beats a minute."));
+        choose("Close");
+        for (int i = 0; i < 10 * 20; i++) { // the song goes on (the menu's moments without frames are a gap it starts afresh after)
+            audio.triggerDataCapture();
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50));
+        }
 
         // The next song: its beat is listened for afresh, rather than the last one's nodded to.
         assertTrue(home.soundWave.beat().steady(android.os.SystemClock.uptimeMillis()));

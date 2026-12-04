@@ -617,8 +617,18 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
 
     private void showSoundWaveSetup() {
         boolean on = repo.soundWaveEnabled();
+        // and what Nova makes of it (3.03), so what's happening on this TV can be told
+        String beat = "";
+        if (on && soundWave.status() == SoundWave.Status.FOLLOWING) {
+            Beat b = soundWave.beat();
+            beat = b.steady(android.os.SystemClock.uptimeMillis())
+                    ? getString(R.string.beat_nodding, (int) Math.round(b.bpm()))
+                    : getString(R.string.beat_listening);
+        } else if (on) {
+            beat = getString(R.string.beat_needs_sound);
+        }
         String message = getString(R.string.sound_wave_message,
-                getString(on ? statusText(soundWave.status()) : R.string.sound_wave_off));
+                getString(on ? statusText(soundWave.status()) : R.string.sound_wave_off), beat);
         List<String> items = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
         if (on && !soundWave.hasPermission()) {
