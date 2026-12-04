@@ -217,20 +217,26 @@ otherwise.
 
 The visualizer also gives Nova's face the beat. Android hands the visualizer every few
 milliseconds of the TV's sound scaled up or down to fill its range, so how loud a moment is says
-nothing about the music; what does is how much of it is bass. A kick's thump makes the bass's share
-of the sound jump. From the same frames of sound, 20 a second, Deco keeps those jumps over the last
-12 seconds, and twice a second looks for the tempo where they repeat best (60 to 180 BPM), pinned
-down to a tenth of a BPM, and where its beats fall. A beat clock runs at that tempo and is nudged
-towards each new finding, so the nod stays smooth; a new tempo is taken only when it's found three
-times running, and a new song starts the search over.
+nothing about the music; what still shows is the sound's shape, how much of it is in each band from
+bass to treble. A drum hit, a strum or a new chord changes that shape. From the same frames of
+sound, 20 a second, Deco keeps how much the bands rose against the rest, over the last 12 seconds.
+Hi-hats and snares count as much as a kick: in many songs they carry the beat, and a TV's speakers
+hardly play bass. Twice a second it looks for the tempo where those rises repeat best (60 to 180
+BPM), pins it down to a tenth of a BPM by lining them up against it, and finds where its beats fall.
+A beat clock runs at that tempo and is nudged towards each finding, so the nod stays smooth. A
+tempo and its half or double are the same beat to nod to: the clock runs from 68 to 136 BPM, so a
+song at 150 is nodded to at 75. When the hi-hats tick on every half beat as loud as the beats, it
+tells which is the beat slowly, by where the rises keep coming louder, and moves half a beat if it
+was on the "and".
 
-It nods only to a steady beat: once the tempo has held for three seconds and the beat has kept
-falling where the clock said for two and a half more, about eight seconds into a song. Songs with a
-kick on the beat (pop, dance, rock) are found; with the kick on every other beat it nods on those,
-at half the tempo. Songs whose beat is carried by a snare or chords (much hip-hop, ballads) mostly
-aren't found, and the face holds still rather than nod off the beat. Talk and quiet passages don't
-have a beat, so the face doesn't nod to the news, and it stops within a second or so of the music
-stopping. Music keeps the face awake. It needs the visualizer on and allowed, as above.
+It nods only to a steady beat: once the tempo has held for three seconds and the clock has kept the
+beat for two and a half more (seven when the beat only just stands out from other tempos), about
+eight seconds into a song. Then it keeps nodding while the rises keep falling on the clock's beats,
+and through a break or a quiet verse for four more seconds, at the same tempo. A new song straight
+after the last is taken up once its tempo has held for three seconds; after a pause, the next song
+is heard afresh. Talk doesn't keep a beat, so the face doesn't nod to the news, and it stops within
+a second or so of the music stopping. Classical music, with its tempo always moving, is mostly left
+alone. Music keeps the face awake. It needs the visualizer on and allowed, as above.
 
 **⚙ Settings → Audio visualizer** also says what Nova makes of what's playing: nodding along at
 so many beats a minute, still listening for the beat, or that it can't nod because Deco doesn't hear
