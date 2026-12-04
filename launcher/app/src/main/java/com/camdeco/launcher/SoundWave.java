@@ -44,14 +44,6 @@ final class SoundWave implements Visualizer.OnDataCaptureListener {
     private final float[] raw = new float[COLUMNS];
     /** The song's beat, found from the same frames (3.02): Nova's face nods to it. */
     private final Beat beat = new Beat();
-    /** The columns that are the kick's bass, below 150 Hz (their middles), for the beat. */
-    static final int BASS_COLUMNS = bassColumns();
-
-    private static int bassColumns() {
-        int c = 0;
-        while (c < COLUMNS && Math.sqrt(edgeHz(c) * edgeHz(c + 1)) < 150) c++;
-        return c;
-    }
     /** The loudest recent column, falling slowly, so quiet and loud songs both fill the panel. */
     private float peak;
     private boolean everHeard;
@@ -228,7 +220,7 @@ final class SoundWave implements Visualizer.OnDataCaptureListener {
             heard[c] = (float) Math.pow(Math.min(1f, lifted[c] / peak), 0.75);
         }
         if (total > 1.5f) everHeard = true;
-        beat.hear(SystemClock.uptimeMillis(), raw, BASS_COLUMNS);
+        beat.hear(SystemClock.uptimeMillis(), raw);
     }
 
     private static float magnitude(byte[] fft, int k) {

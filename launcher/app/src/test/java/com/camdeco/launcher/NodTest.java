@@ -87,10 +87,13 @@ public class NodTest {
         return fft;
     }
 
-    /** Plays the song for {@code seconds} more, a frame every 50 ms as the visualizer would; calls {@code each} per frame. */
+    /**
+     * Plays the song for {@code seconds} more, a frame every 50 ms as the visualizer would; calls {@code each} per frame.
+     * A frame shows the song as it was {@link Beat#LAG_MS} before, about how late a TV's visualizer shows a drum hit.
+     */
     private void play(double seconds, Runnable each) {
         for (int i = 0; i < Math.round(seconds * 20); i++) {
-            wave.onFftDataCapture(null, frame(songTime(), r), 44_100_000);
+            wave.onFftDataCapture(null, frame(songTime() - Beat.LAG_MS / 1000.0, r), 44_100_000);
             if (each != null) each.run();
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50));
         }
@@ -158,9 +161,7 @@ public class NodTest {
         long now = SystemClock.uptimeMillis();
         assertTrue("found by 12 s", wave.beat().steady(now));
         assertEquals(BPM, wave.beat().bpm(), 1.5);
-        // Its clock's next beat falls on the song's, within a frame or so: these kicks are all bass the instant they
-        // start, where a real kick sweeps down into the bass over its first few tens of ms, which Beat.LAG_MS allows
-        // for, so here the clock runs a little early.
+        // its clock's next beat falls on the song's, within a frame or so
         double next = (now + wave.beat().msToNextBeat(now) - start) / 1000.0 - FIRST_S;
         double beats = next * BPM / 60;
         assertEquals("off by (in beats)", 0, beats - Math.round(beats), 0.12);
