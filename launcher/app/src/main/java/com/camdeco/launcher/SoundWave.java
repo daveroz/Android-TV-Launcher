@@ -44,18 +44,13 @@ final class SoundWave implements Visualizer.OnDataCaptureListener {
     private final float[] raw = new float[COLUMNS];
     /** The song's beat, found from the same frames (3.02): Nova's face nods to it. */
     private final Beat beat = new Beat();
-    /** How much a rise in each column counts towards the beat: the kick's bass most, then the snare's, then the rest. */
-    private static final float[] BEAT_WEIGHTS = new float[COLUMNS];
+    /** The columns that are the kick's bass, below 150 Hz (their middles), for the beat. */
+    static final int BASS_COLUMNS = bassColumns();
 
-    static {
-        for (int c = 0; c < COLUMNS; c++) BEAT_WEIGHTS[c] = beatWeight(Math.sqrt(edgeHz(c) * edgeHz(c + 1)));
-    }
-
-    static float beatWeight(double hz) {
-        if (hz < 150) return 1f;
-        if (hz < 400) return 0.7f;
-        if (hz < 2500) return 0.45f;
-        return 0.2f;
+    private static int bassColumns() {
+        int c = 0;
+        while (c < COLUMNS && Math.sqrt(edgeHz(c) * edgeHz(c + 1)) < 150) c++;
+        return c;
     }
     /** The loudest recent column, falling slowly, so quiet and loud songs both fill the panel. */
     private float peak;
@@ -233,7 +228,7 @@ final class SoundWave implements Visualizer.OnDataCaptureListener {
             heard[c] = (float) Math.pow(Math.min(1f, lifted[c] / peak), 0.75);
         }
         if (total > 1.5f) everHeard = true;
-        beat.hear(SystemClock.uptimeMillis(), raw, BEAT_WEIGHTS);
+        beat.hear(SystemClock.uptimeMillis(), raw, BASS_COLUMNS);
     }
 
     private static float magnitude(byte[] fft, int k) {

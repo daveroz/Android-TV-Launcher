@@ -215,18 +215,26 @@ otherwise.
 
 ### Nodding along
 
-The visualizer also gives Nova's face the beat. From the same frames of sound, 20 a second, Deco
-keeps how sharply the sound rises (a kick, a snare, a strum), mostly in the bass, over the last 12
-seconds, and twice a second looks for the tempo where those rises repeat best (60 to 180 BPM),
-pinned down to a tenth of a BPM, and where its beats fall. A beat clock runs at that tempo and is
-nudged towards each new finding, so the nod stays smooth; a new tempo is taken only when it's found
-three times running, and a new song starts the search over.
+The visualizer also gives Nova's face the beat. Android hands the visualizer every few
+milliseconds of the TV's sound scaled up or down to fill its range, so how loud a moment is says
+nothing about the music; what does is how much of it is bass. A kick's thump makes the bass's share
+of the sound jump. From the same frames of sound, 20 a second, Deco keeps those jumps over the last
+12 seconds, and twice a second looks for the tempo where they repeat best (60 to 180 BPM), pinned
+down to a tenth of a BPM, and where its beats fall. A beat clock runs at that tempo and is nudged
+towards each new finding, so the nod stays smooth; a new tempo is taken only when it's found three
+times running, and a new song starts the search over.
 
 It nods only to a steady beat: once the tempo has held for three seconds and the beat has kept
-falling where the clock said for two and a half more, about eight seconds into a song. Talk, quiet
-passages and pauses don't have one, so the face doesn't nod to the news, and it stops within a
-second or so of the music stopping. A fast song may be nodded to at half its tempo, still on its
-beats. Music keeps the face awake. It needs the visualizer on and allowed, as above.
+falling where the clock said for two and a half more, about eight seconds into a song. Songs with a
+kick on the beat (pop, dance, rock) are found; with the kick on every other beat it nods on those,
+at half the tempo. Songs whose beat is carried by a snare or chords (much hip-hop, ballads) mostly
+aren't found, and the face holds still rather than nod off the beat. Talk and quiet passages don't
+have a beat, so the face doesn't nod to the news, and it stops within a second or so of the music
+stopping. Music keeps the face awake. It needs the visualizer on and allowed, as above.
+
+**⚙ Settings → Audio visualizer** also says what Nova makes of what's playing: nodding along at
+so many beats a minute, still listening for the beat, or that it can't nod because Deco doesn't hear
+the TV's sound.
 
 ## Install
 

@@ -58,27 +58,32 @@ public class NodTest {
 
     /**
      * A frame as Android's visualizer gives it, 1024 bytes for 512 frequency steps of 43 Hz: a kick (below 130 Hz) on
-     * beats 1 and 3, a snare (200 Hz to 1 kHz) on 2 and 4, a hi-hat (6 to 10 kHz) on every half beat, over a little hiss.
+     * every beat as in most pop and dance music, a snare (200 Hz to 1 kHz) on 2 and 4, a hi-hat (6 to 10 kHz) on every half beat, over a little hiss,
+     * scaled so its loudest step fills the range.
      */
     static byte[] frame(double t, Random r) {
         double b = 60 / BPM, kick = 0, snare = 0, hat = 0;
         for (int k = 0; k * b + FIRST_S <= t; k++) {
             double since = t - (k * b + FIRST_S);
             if (since > 0.6) continue;
-            if (k % 2 == 0) kick += Math.exp(-since / 0.15);
-            else snare += Math.exp(-since / 0.08);
+            kick += Math.exp(-since / 0.15);
+            if (k % 2 == 1) snare += Math.exp(-since / 0.08);
             hat += Math.exp(-since / 0.02);
             double off = since - b / 2;
             if (off >= 0) hat += Math.exp(-off / 0.02);
         }
-        byte[] fft = new byte[1024];
-        for (int k = 1; k < fft.length / 2; k++) {
-            double level = 4 + 2 * r.nextDouble();
-            if (k <= 3) level += 100 * kick;
-            else if (k >= 5 && k <= 23) level += 50 * snare;
-            else if (k >= 140 && k <= 230) level += 30 * hat;
-            fft[2 * k] = (byte) Math.min(127, Math.round(level));
+        double[] level = new double[512];
+        double loudest = 0;
+        for (int k = 1; k < level.length; k++) {
+            level[k] = 4 + 2 * r.nextDouble();
+            if (k <= 3) level[k] += 100 * kick;
+            else if (k >= 5 && k <= 23) level[k] += 50 * snare;
+            else if (k >= 140 && k <= 230) level[k] += 30 * hat;
+            loudest = Math.max(loudest, level[k]);
         }
+        // as Android hands it over: scaled to fill the range, however loud the moment is
+        byte[] fft = new byte[1024];
+        for (int k = 1; k < level.length; k++) fft[2 * k] = (byte) Math.round(level[k] * 120 / loudest);
         return fft;
     }
 
@@ -153,10 +158,12 @@ public class NodTest {
         long now = SystemClock.uptimeMillis();
         assertTrue("found by 12 s", wave.beat().steady(now));
         assertEquals(BPM, wave.beat().bpm(), 1.5);
-        // its clock's next beat falls on the song's
+        // Its clock's next beat falls on the song's, within a frame or so: these kicks are all bass the instant they
+        // start, where a real kick sweeps down into the bass over its first few tens of ms, which Beat.LAG_MS allows
+        // for, so here the clock runs a little early.
         double next = (now + wave.beat().msToNextBeat(now) - start) / 1000.0 - FIRST_S;
         double beats = next * BPM / 60;
-        assertEquals("off by (in beats)", 0, beats - Math.round(beats), 0.08);
+        assertEquals("off by (in beats)", 0, beats - Math.round(beats), 0.12);
 
         wave.stop(); // the launcher stops listening: the beat is forgotten
         assertFalse(wave.beat().steady(SystemClock.uptimeMillis()));

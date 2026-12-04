@@ -3,11 +3,15 @@ package com.camdeco.launcher;
 /**
  * The beat of what's playing, for Nova's face to nod to (3.02).
  * <p>
- * {@link SoundWave} hands it each frame of the TV's sound as band levels, about 20 a second. For each frame it keeps how
- * sharply the sound rose (an onset: a kick, a snare, a strum), weighted towards the bass, over the last
- * {@link #SPAN_MS}. Twice a second it looks again: the tempo is where those rises repeat best (their autocorrelation,
+ * {@link SoundWave} hands it each frame of the TV's sound as band levels, about 20 a second. Android hands the visualizer
+ * every few milliseconds of sound scaled up or down to fill its range, so how loud a frame is says nothing about the
+ * music; what does is how much of it is bass (3.03). A kick's thump makes the bass's share of the sound jump. For each
+ * frame it keeps that jump, and a little of the share itself, over the last {@link #SPAN_MS}. Twice a second it looks
+ * again: the tempo is where those rises repeat best (their autocorrelation,
  * a beat and two beats apart, leaning towards {@link #LIKELY_BPM} when a tempo and its double are about as good), then
  * pinned down to a tenth of a BPM, and the beat's place found, by lining the rises up against that tempo (their phase).
+ * Songs with a kick on the beat (pop, dance, rock) are found; ones whose beat is carried by a snare or chords (much
+ * hip-hop, ballads) mostly aren't, and the face then holds still rather than nod off the beat.
  * A beat clock runs at the tempo and is nudged part of the way towards each new finding, so a nod stays smooth while it
  * locks on, and a new tempo is only taken when it's found three times running (a song's change, not a fill).
  * <p>
@@ -28,8 +32,13 @@ final class Beat {
     static final long SPAN_MS = 12000;
     /** How often it looks again. */
     static final long EVERY_MS = 500;
-    /** A frame shows a hit, on average, about this long after it sounded (frames come 50 ms apart). */
-    static final long LAG_MS = 25;
+    /**
+     * A beat shows, on average, about this long after it sounded: frames come 50 ms apart, and a kick's share of the sound
+     * goes on rising a little after its thump.
+     */
+    static final long LAG_MS = 65;
+    /** How much the bass's share of a frame counts beside its jumps. */
+    static final double SHARE_COUNTS = 1.0;
     /**
      * How well the rises must line up with the beat (0 to 1) for it to count, and below which it lets go. Songs with
      * drums measure 0.45 to 0.85; talk stays under 0.25, and only now and then reaches 0.4 for a few seconds.
@@ -56,7 +65,8 @@ final class Beat {
     private final long[] at = new long[CAP];
     private final float[] rise = new float[CAP];
     private int count, next;
-    private float[] last;
+    /** The last frame's bass share (its log), if there was one. */
+    private double lastShare = Double.NaN;
     private long lastLook = Long.MIN_VALUE, lastHeard = Long.MIN_VALUE;
 
     /** The beat clock: {@code clockBeats} beats counted at {@code clockAt}, a beat {@code period} ms long. */
@@ -78,7 +88,7 @@ final class Beat {
 
     void reset() {
         count = next = 0;
-        last = null;
+        lastShare = Double.NaN;
         lastLook = lastHeard = Long.MIN_VALUE;
         clockRunning = steady = false;
         strength = keeping = 0;
@@ -87,24 +97,32 @@ final class Beat {
     }
 
     /**
-     * A frame of sound heard at {@code timeMs}: each band's level, and how much a rise in it counts ({@code weights}, the
-     * bass most).
+     * A frame of sound heard at {@code timeMs}: each band's level, lowest first, the first {@code bass} of them the bass
+     * (below 150 Hz).
      */
-    void hear(long timeMs, float[] levels, float[] weights) {
-        float r = 0f;
-        boolean first = last == null || last.length != levels.length;
-        if (first) last = new float[levels.length];
+    void hear(long timeMs, float[] levels, int bass) {
+        double low = 0, all = 0;
         for (int c = 0; c < levels.length; c++) {
-            float l = (float) Math.log1p(Math.max(0f, levels[c]));
-            float d = l - last[c];
-            if (d > 0f) r += d * weights[c];
-            last[c] = l;
+            double v = Math.max(0f, levels[c]);
+            all += v;
+            if (c < bass) low += v;
         }
-        add(timeMs, first ? 0f : r);
+        if (all <= 0) { // silence
+            lastShare = Double.NaN;
+            add(timeMs, 0f);
+            return;
+        }
+        double share = (low + 1e-3) / (all + 1e-3), l = Math.log(share);
+        double r = SHARE_COUNTS * share;
+        if (!Double.isNaN(lastShare) && l > lastShare) r += l - lastShare; // the bass jumped: a kick
+        lastShare = l;
+        add(timeMs, (float) Math.max(r, 1e-6));
     }
 
     /** A frame's rise directly (for tests). */
     void add(long timeMs, float r) {
+        // after a gap in the frames (the TV stalled), what came before can't be lined up with what comes now: start afresh
+        if (count > 0 && timeMs - at[(next - 1 + CAP) % CAP] > DEAF_AFTER_MS) count = next = 0;
         at[next] = timeMs;
         rise[next] = r;
         next = (next + 1) % CAP;
@@ -182,11 +200,12 @@ final class Beat {
             for (int i = 0; i + lag < m; i++) sum += (soft[i] - mean) * (soft[i + lag] - mean);
             ac[lag] = sum / zero * m / (m - lag);
         }
-        // the tempo where the rises repeat best, a beat and two beats apart, leaning towards the likely one
+        // the tempo where the rises repeat best, a beat and two beats apart, leaning towards the likely one; a kick on
+        // every other beat with a snare between (no bass) is unlike itself a beat on, so that counts as nothing, not less
         double best = -1, bestBpm = 0;
         for (double bpm = SLOWEST_BPM; bpm <= FASTEST_BPM; bpm += 1) {
             double lag = 60000 / bpm / dt;
-            double score = (at(ac, lag) + 0.5 * at(ac, 2 * lag)) * lean(bpm);
+            double score = (Math.max(0, at(ac, lag)) + 0.5 * Math.max(0, at(ac, 2 * lag))) * lean(bpm);
             if (score > best) {
                 best = score;
                 bestBpm = bpm;
