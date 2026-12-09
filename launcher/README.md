@@ -73,8 +73,7 @@ times a phone's.
 <img src="docs/icon.png" width="128" alt="Deco Launcher icon">
 
 Deco's mark in the Nova app icon family, beside Worldly's tiles, LotoLab's ball and SAB Monitor's radar: on black, a
-television on its stand drawn in one light grey line, a clay bar on its screen as the chosen tile's line, and the
-light's small bright point at its corner. Until 3.04 a TV in a crystal ball on deep space.
+television on its stand drawn in one light grey line and a clay bar on its screen as the chosen tile's line. Until 3.04 a TV in a crystal ball on deep space.
 
 - It's an adaptive icon, so it works in any shape the system uses (circle, rounded square), and it has a one-colour
   layer for Android's themed icons.
