@@ -42,13 +42,13 @@ import java.util.function.Consumer;
 
 /**
  * The home screen. Layout after the Apple TV app: the focused app fills the screen as the hero,
- * a pill of tabs sits on top, and rows of cards run along the bottom. Streaming apps fill the hero
+ * a bar of tabs sits on top, and rows of cards run along the bottom. Streaming apps fill the hero
  * with their shows, and whatever is playing gets its own row. The Apps tab shows every app in a
  * grid, where the order can be changed.
  *
- * It's drawn in Nova, Worldly's visual language: a black room (StageView) lit by a scene, the colour of the focused
- * app or of the album cover playing (Nova's ice at rest); chrome of deep navy glass with the remote's focus lit in ice
- * ({@link Glass}); Futura 100; and Nova's face in the top bar.
+ * It's drawn in Nova, the driver display: a black page (StageView); the light show and the record in the scene's
+ * colour, the focused app's or the album cover's (clay at rest); flat #111 chrome with the remote's focus in Nova's lit
+ * frame ({@link Glass}); Futura 100; and Nova's face in the top bar.
  */
 public class HomeActivity extends Activity implements CardAdapter.Listener, Scene.Holder {
     static final int COLUMNS = 5;
@@ -546,7 +546,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         View focused = getWindow().getDecorView().findFocus();
         View card = focused == null ? null : focused.findViewById(R.id.card);
         if (card != null) {
-            CardAdapter.glow(focused); // the item round the card lifts and glows
+            CardAdapter.glow(focused);
             card.invalidate();
         }
     }
@@ -1064,9 +1064,9 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     }
 
     /**
-     * The chrome in Nova ({@link Glass}): the tab pill and the message pill are navy glass, the current tab raised off
-     * it, the remote's focus lit in ice, the remote's keys and the version small key caps of glass, and Nova's face in
-     * a disc of dark glass with a crystal ring beside the mark.
+     * The chrome in Nova ({@link Glass}): the tab bar and the message are flat #111 cards with a #333 line, the current
+     * tab marked by a clay line at its foot, the remote's focus in the lit frame, the remote's keys and the version
+     * small black key caps, and Nova's face in a black disc with a #4D4D4D ring beside the mark.
      */
     private void dressChrome() {
         float d = getResources().getDisplayMetrics().density, pill = 999 * d;
@@ -1088,7 +1088,7 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
-    /** A short message in a pill of navy glass at the bottom of the screen. */
+    /** A short message on a flat #111 card at the bottom of the screen. */
     private void showHint(int message) {
         hint.setText(message);
         hint.animate().cancel();
