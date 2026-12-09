@@ -52,12 +52,15 @@ final class Scene {
         return Math.round(0.93f * 255f * (float) Math.pow(c / 255f, 1.25f));
     }
 
-    /** Nova's own light: ice. A pale blue where it's lit, a deeper cobalt where its glow fades, icy white at its core. */
-    static final int ICE = 0xFF8FCBFF, ICE_DEEP = 0xFF2F7FE8, ICE_HOT = 0xFFE9F6FF;
+    /**
+     * Nova's accent, the driver display's one warm colour: clay where it's lit, a deeper clay where its glow fades, a
+     * pale clay at its core. Until 4.0 it was ice (#8FCBFF).
+     */
+    static final int IDLE = 0xFFC18B68, IDLE_DEEP = 0xFF8E6248, IDLE_HOT = 0xFFE6C7B1;
 
-    /** The light before anything has focus, and the chrome's own: Nova's ice. */
+    /** The light before anything has focus: Nova's clay. */
     static Scene idle() {
-        return new Scene(ICE, ICE_DEEP, ICE_HOT);
+        return new Scene(IDLE, IDLE_DEEP, IDLE_HOT);
     }
 
     /** A cool white, for apps and covers with no real colour of their own. */

@@ -1,35 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nova, Worldly's visual language: a black room, deep navy glass that reads by its icy edges, and one
-  light. The light comes from the scene (Scene.java): the colour of what's in focus or playing, and
-  Nova's ice at rest; the chrome's own light is the ice. Amber means "needs a look", green "fine".
+  Nova, the driver display (the Nova_Visuals repository): a black page, flat #111 cards read by 1 px greys,
+  ink text and one warm accent, clay. The light show and the record keep the colour of what's in focus or
+  playing (Scene.java); clay at rest. Clay means "needs a look" as well as "chosen", sage "fine". Until 4.0
+  it was deep navy glass with icy edges, lit in ice.
 -->
 <resources>
-    <!-- the room and the glass -->
+    <!-- the page and the greys -->
     <color name="bg">#000000</color>
-    <color name="surface_hi">#141823</color>
-    <!-- hairlines: ice, faint -->
-    <color name="hairline">#12E2EEFF</color>
-    <color name="hairline_soft">#0AE2EEFF</color>
-    <color name="hairline_strong">#26E2EEFF</color>
-    <color name="hairline_clear">#00E2EEFF</color>
-    <!-- text -->
-    <color name="text">#EEF4F8</color>
-    <color name="text_soft">#C9D4DD</color>
-    <color name="muted">#8FA0B3</color>
-    <color name="dim">#6F8091</color>
+    <color name="surface_hi">#181818</color>
+    <!-- hairlines: #262626 between rows, #333 a button's or a card's line, #4D4D4D a frame or a ring -->
+    <color name="hairline">#FF262626</color>
+    <color name="hairline_soft">#FF1A1A1A</color>
+    <color name="hairline_strong">#FF4D4D4D</color>
+    <color name="hairline_clear">#00262626</color>
+    <!-- text: ink, soft, label, tick -->
+    <color name="text">#F2F2F2</color>
+    <color name="text_soft">#B2B2B2</color>
+    <color name="muted">#8F8F8F</color>
+    <color name="dim">#737373</color>
     <!-- chosen and not chosen; ink on lit things -->
-    <color name="on">#F4F7FA</color>
-    <color name="off">#7D8899</color>
-    <color name="ink">#0B0D12</color>
+    <color name="on">#F2F2F2</color>
+    <color name="off">#8F8F8F</color>
+    <color name="ink">#000000</color>
     <!-- the core of a light -->
-    <color name="led">#E9F6FF</color>
-    <!-- Nova's light at rest: ice -->
-    <color name="accent">#8FCBFF</color>
-    <color name="accent_deep">#2F7FE8</color>
+    <color name="led">#F2F2F2</color>
+    <!-- Nova's accent: clay -->
+    <color name="accent">#C18B68</color>
+    <color name="accent_deep">#8E6248</color>
     <!-- signals -->
-    <color name="amber">#EB9438</color>
-    <color name="green">#34D399</color>
+    <color name="amber">#C18B68</color>
+    <color name="green">#AAA58C</color>
     <!-- a dark halo behind text that sits over the light show -->
     <color name="halo">#E6000000</color>
 </resources>

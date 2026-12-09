@@ -13,9 +13,10 @@ import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 
 /**
- * A tile that is always 16:9, in its app's own colour with its logo, a crystal button of Nova's (see CardAdapter).
- * Focused, a ring of ice-white light runs round it just inside its edge, with the glass's bevel faintly inside that
- * (and its lifted shadow glows in the scene's colour). While its app is being moved, the ring is dashed instead.
+ * A tile that is always 16:9, in its app's own colour with its logo, square (see CardAdapter). Focused, it wears
+ * Nova's lit frame at a TV's distance: a 2 dp line of ink just inside its edge, with a 1 dp line of black inside that so
+ * it reads on light cards too. While its app is being moved, the frame is dashed instead. (Until 4.0 a ring of
+ * ice-white light with a bevel, and a glow.)
  */
 public class TileView extends FrameLayout {
     private static final int[] FOCUSED = {android.R.attr.state_focused};
@@ -35,14 +36,14 @@ public class TileView extends FrameLayout {
         setWillNotDraw(false);
         edge.setStyle(Paint.Style.STROKE);
         edge.setStrokeWidth(2 * density);
-        edge.setColor(Scene.alpha(Scene.ICE_HOT, 0.96f));
+        edge.setColor(Glass.ON);
         bevel.setStyle(Paint.Style.STROKE);
-        bevel.setStrokeWidth(Math.max(1, 0.8f * density));
-        bevel.setColor(Scene.alpha(Scene.ICE_HOT, 0.3f));
+        bevel.setStrokeWidth(Math.max(1, Math.round(density)));
+        bevel.setColor(0xFF000000);
         dashed.setStyle(Paint.Style.STROKE);
         dashed.setStrokeWidth(2 * density);
         dashed.setPathEffect(new DashPathEffect(new float[]{8 * density, 5 * density}, 0));
-        setOutlineProvider(rounded(radius)); // the shape of its glow (its glass draws its own rounded shape)
+        setOutlineProvider(rounded(radius)); // its shape (square in Nova)
     }
 
     @Override
@@ -75,7 +76,7 @@ public class TileView extends FrameLayout {
         if (moving()) {
             float inset = dashed.getStrokeWidth() / 2;
             rect.set(inset, inset, w - inset, h - inset);
-            dashed.setColor(Scene.ICE_HOT);
+            dashed.setColor(Glass.ON);
             canvas.drawRoundRect(rect, radius, radius, dashed);
             return;
         }
@@ -83,7 +84,7 @@ public class TileView extends FrameLayout {
         float inset = edge.getStrokeWidth() / 2;
         rect.set(inset, inset, w - inset, h - inset);
         canvas.drawRoundRect(rect, radius - inset, radius - inset, edge);
-        float deep = edge.getStrokeWidth() + 2.5f * density;
+        float deep = edge.getStrokeWidth() + bevel.getStrokeWidth() / 2;
         rect.set(deep, deep, w - deep, h - deep);
         canvas.drawRoundRect(rect, Math.max(0, radius - deep), Math.max(0, radius - deep), bevel);
     }

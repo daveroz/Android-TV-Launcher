@@ -18,13 +18,10 @@ import android.view.animation.AnimationUtils;
 import java.util.Random;
 
 /**
- * The room behind everything, on Home and Apps alike: Nova's black room, lit in one colour. Two soft washes of the
- * scene's light drift slowly in the dark, a stronger one high on the right behind the cover and a fainter one low on
- * the left, and swell a little with the bass. Nothing else: no haze, no rig, no film; the glass and the light show in
- * front carry the rest.
- *
- * A wash is drawn at 1/8 of the screen's size and stretched, so it spreads softly; a fine grain over it keeps its
- * gradients smooth.
+ * The page behind everything, on Home and Apps alike: Nova's black, plain. It still knows the scene (the colour of
+ * what's in focus or playing) for whoever asks, but draws none of it: the light show in front carries the colour.
+ * Until 4.0 two soft washes of the scene's light drifted in the dark and swelled with the bass; {@link #paintSoft}
+ * and the grain are kept, unused, should a wash ever come back.
  */
 public class StageView extends View {
     /** The stage is laid out on a 1280 × 720 grid: 4/3 of a dp on a 960 × 540 dp TV. */
@@ -108,17 +105,7 @@ public class StageView extends View {
         float level = levels != null && levels.isShown() ? levels.bass() : 0f;
         bass += (level - bass) * Math.min(1f, dt * 6);
 
-        float f = blend * blend * (3 - 2 * blend);
-        soft.eraseColor(0);
-        if (previous != null) paintSoft(previous, 1 - f);
-        paintSoft(lights, f);
-
-        canvas.drawColor(GROUND);
-        screen.set(0, 0, getWidth(), getHeight());
-        canvas.drawBitmap(soft, null, screen, softPaint);
-        canvas.drawRect(screen, grainPaint);
-
-        if (running) postInvalidateDelayed(FRAME_MS);
+        canvas.drawColor(GROUND); // Nova's page: black, nothing drifting in it
     }
 
     /** The washes of one scene, at this strength. */

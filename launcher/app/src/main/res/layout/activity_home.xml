@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nova, Worldly's visual language. A black room lit in one colour behind everything (StageView), the
-  focused app or the song on the left with its cover on the right, a pill of navy glass with the tabs
-  on top, and rows of crystal cards along the bottom. Type is Futura 100: spaced capitals for labels
-  and keys, sentences for what you read.
+  Nova, the driver display (the Nova_Visuals repository). A black page behind everything (StageView),
+  the focused app or the song on the left with its cover on the right, a flat #111 bar with the tabs on
+  top, and rows of square cards along the bottom, the focused one in the lit frame. Type is Futura 100:
+  spaced capitals for labels and keys, sentences for what you read.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,7 +13,7 @@
     android:background="@drawable/background"
     android:clipChildren="false">
 
-    <!-- ===== The stage: the black room and a soft wash of the light ===== -->
+    <!-- ===== The stage: the black page ===== -->
     <com.camdeco.launcher.StageView
         android:id="@+id/stage"
         android:layout_width="match_parent"
@@ -182,7 +182,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:letterSpacing="0.12"
+                    android:letterSpacing="0"
                     android:minWidth="34dp"
                     android:textColor="@color/text_soft"
                     android:textSize="10sp" />
@@ -201,7 +201,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:letterSpacing="0.12"
+                    android:letterSpacing="0"
                     android:textColor="@color/muted"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -218,7 +218,7 @@
                     android:id="@+id/hero_ok_key"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.14"
+                    android:letterSpacing="0.08"
                     android:paddingStart="8dp"
                     android:paddingTop="4dp"
                     android:paddingEnd="8dp"
@@ -232,7 +232,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:letterSpacing="0.18"
+                    android:letterSpacing="0.08"
                     android:text="@string/key_ok_action"
                     android:shadowColor="@color/halo"
                     android:shadowRadius="8"
@@ -246,7 +246,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="20dp"
-                    android:letterSpacing="0.14"
+                    android:letterSpacing="0.08"
                     android:paddingStart="8dp"
                     android:paddingTop="4dp"
                     android:paddingEnd="8dp"
@@ -261,7 +261,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:letterSpacing="0.18"
+                    android:letterSpacing="0.08"
                     android:text="@string/key_hold_action"
                     android:shadowColor="@color/halo"
                     android:shadowRadius="8"
@@ -381,8 +381,8 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
-    <!-- ===== Top bar: the face and the mark on the left, tabs in a pill of glass, the clock on the right =====
-         The glass, the raised current tab and the lit focus are drawn in code (Glass), as Nova draws them. -->
+    <!-- ===== Top bar: the face and the mark on the left, tabs on a flat #111 bar, the clock on the right =====
+         The bar, the current tab's clay line and the lit frame of focus are drawn in code (Glass). -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -398,7 +398,7 @@
             android:importantForAccessibility="noHideDescendants"
             android:orientation="horizontal">
 
-            <!-- Nova's face: a pair of robot eyes in a disc of dark glass with a crystal ring (added in code). -->
+            <!-- Nova's face: a pair of robot eyes in a black disc with a 1.5 dp #4D4D4D ring (added in code). -->
             <FrameLayout
                 android:id="@+id/face_badge"
                 android:layout_width="38dp"
@@ -408,7 +408,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:letterSpacing="0.32"
+                android:letterSpacing="0.1"
                 android:text="@string/app_mark"
                 android:textColor="@color/text_soft"
                 android:textSize="10sp"
@@ -527,7 +527,7 @@
             android:gravity="end"
             android:orientation="vertical">
 
-            <!-- The time in polished silver, as Nova's figures. -->
+            <!-- The time: Nova's figure, Bold, in ink, tabular. -->
             <com.camdeco.launcher.ChromeClock
                 android:id="@+id/clock"
                 android:layout_width="wrap_content"
@@ -535,7 +535,7 @@
                 android:format12Hour="h:mm"
                 android:format24Hour="HH:mm"
                 android:includeFontPadding="false"
-                android:letterSpacing="0.04"
+                android:letterSpacing="-0.02"
                 android:textColor="@color/text"
                 android:textSize="21sp"
                 android:textStyle="bold" />
@@ -547,7 +547,7 @@
                 android:layout_marginTop="5dp"
                 android:format12Hour="EEE d MMM"
                 android:format24Hour="EEE d MMM"
-                android:letterSpacing="0.2"
+                android:letterSpacing="0.08"
                 android:textAllCaps="true"
                 android:textColor="@color/muted"
                 android:textSize="9sp"
@@ -555,7 +555,7 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- Short messages, in a pill of navy glass at the bottom. -->
+    <!-- Short messages, on a flat #111 card at the bottom. -->
     <TextView
         android:id="@+id/hint"
         android:layout_width="wrap_content"
