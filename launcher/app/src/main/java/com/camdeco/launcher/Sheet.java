@@ -87,7 +87,7 @@ final class Sheet {
         TextView row = (TextView) LayoutInflater.from(rows.getContext())
                 .inflate(R.layout.sheet_row, rows, false);
         row.setText(label);
-        row.setBackground(Glass.control(rows.getContext(), 14 * rows.getResources().getDisplayMetrics().density, false));
+        row.setBackground(Glass.control(rows.getContext(), 14 * rows.getResources().getDisplayMetrics().density));
         rows.addView(row);
         return row;
     }

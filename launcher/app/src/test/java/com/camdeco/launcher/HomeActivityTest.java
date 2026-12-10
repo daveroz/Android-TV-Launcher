@@ -210,6 +210,47 @@ public class HomeActivityTest {
     }
 
     @Test
+    public void changingTabALightGlidesAlongTheBarAndTheChosenTabIsBoldWithNoLineUnderIt() throws Exception {
+        HomeActivity home = start().get();
+        TabBar bar = home.findViewById(R.id.tabs);
+        TextView homeTab = home.findViewById(R.id.tab_home);
+        TextView appsTab = home.findViewById(R.id.tab_apps);
+        assertTrue("the chosen tab's word is Bold", bold(homeTab));
+        assertFalse("the other's Medium", bold(appsTab));
+        assertNull("no light before a change", bar.glidingForTests());
+
+        appsTab.requestFocus();
+        assertTrue(bold(appsTab));
+        assertFalse(bold(homeTab));
+        android.animation.ValueAnimator glide = bar.glidingForTests();
+        assertNotNull("a light glides along the bar to Apps", glide);
+        assertEquals(TabBar.GLIDE_MS, glide.getDuration());
+        glide.setCurrentPlayTime(60);
+        float early = bar.glideForTests();
+        glide.setCurrentPlayTime(400);
+        assertTrue("it comes up, then shines across: " + early + " then " + bar.glideForTests(),
+                early > 0f && early < 0.5f && bar.glideForTests() == 1f);
+        glide.setCurrentPlayTime(800);
+        assertTrue("and fades at the new tab", bar.glideForTests() > 0f && bar.glideForTests() < 0.5f);
+        glide.end();
+        assertEquals("gone at the end", 0f, bar.glideForTests(), 0f);
+
+        // Down into the grid: Apps stays chosen, marked only by its word (no clay line rests under it).
+        home.findViewById(R.id.apps_grid).requestFocus();
+        idle();
+        assertTrue(appsTab.isSelected());
+        assertFalse(appsTab.isFocused());
+        android.graphics.drawable.Drawable mark = appsTab.getBackground().getCurrent();
+        assertTrue(mark instanceof android.graphics.drawable.ColorDrawable);
+        assertEquals(0, ((android.graphics.drawable.ColorDrawable) mark).getColor());
+    }
+
+    /** Whether a tab's word is set in Bold (its typeface's style: the test's fonts carry no weight). */
+    private static boolean bold(TextView tab) {
+        return (tab.getTypeface().getStyle() & android.graphics.Typeface.BOLD) != 0;
+    }
+
+    @Test
     public void hiddenAppsDisappearAndCanBeShownAgain() throws Exception {
         HomeActivity home = start().get();
         card(home, 0, 0).performLongClick();
@@ -831,10 +872,10 @@ public class HomeActivityTest {
         float bass = average(levels, 40, 250), voice = average(levels, 250, 4000), treble = average(levels, 4000, 16000);
         assertTrue("treble leads: " + bass + " " + voice + " " + treble, treble > bass && treble > voice);
 
-        // The menu says so, and that Nova is listening for a beat (3.03).
+        // The menu says so.
         home.findViewById(R.id.tab_settings).performClick();
         choose("Audio visualizer: On");
-        assertTrue(sheetMessage().contains("it follows the music. Nova is listening for the beat"));
+        assertTrue(sheetMessage().contains("Right now: it follows the music."));
         choose("Close");
 
         // Other apps' cards follow the music too, in their own colour.
@@ -844,58 +885,11 @@ public class HomeActivityTest {
         assertNotNull(home.soundWave.visualizerForTests()); // still listening
         assertFalse(home.hero.showsRecord()); // only the music app gets the LP
 
-        // On Apps the light show isn't there, but Deco keeps listening: Nova's face, in the top bar, nods along (3.02).
+        // On Apps the light show isn't there, but Deco keeps listening, so coming back to Home doesn't start the
+        // visualizer afresh while the tab bar's light glides.
         home.findViewById(R.id.tab_apps).requestFocus();
         idle();
         assertNotNull(home.soundWave.visualizerForTests());
-    }
-
-    @Test
-    public void novaNodsAlongToTheSongOnEitherPageAndListensAfreshForTheNext() throws Exception {
-        // the visualizer's frames 50 ms apart, as on a TV (not the clock jumped ahead to finish a blink)
-        org.robolectric.shadows.ShadowChoreographer.setPaused(true);
-        allowListening();
-        installApp("com.spotify.tv.android", "Spotify", Intent.CATEGORY_LEANBACK_LAUNCHER);
-        HomeActivity home = start().get();
-        MediaController spotify = play("com.spotify.tv.android", "Midnight City", "M83", cover());
-        home.findViewById(R.id.tab_apps).requestFocus();
-        idle();
-        ShadowVisualizer audio = org.robolectric.shadow.api.Shadow.extract(home.soundWave.visualizerForTests());
-        long start = android.os.SystemClock.uptimeMillis();
-        java.util.Random r = new java.util.Random(12);
-        audio.setSource(new ShadowVisualizer.VisualizerSource() {
-            @Override
-            public int getSamplingRate() {
-                return 44100000;
-            }
-
-            @Override
-            public int getFft(byte[] fft) {
-                byte[] frame = NodTest.frame((android.os.SystemClock.uptimeMillis() - start) / 1000.0, r);
-                System.arraycopy(frame, 0, fft, 0, Math.min(fft.length, frame.length));
-                return android.media.audiofx.Visualizer.SUCCESS;
-            }
-        });
-        for (int i = 0; i < 14 * 20; i++) {
-            audio.triggerDataCapture();
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50));
-        }
-        assertEquals(NodTest.BPM, home.soundWave.beat().bpm(), 1.5);
-        assertEquals("nodding along on Apps", 1f, home.face.noddingForTests(), 0f);
-        // the visualizer's menu says so, with the tempo
-        home.findViewById(R.id.tab_settings).performClick();
-        choose("Audio visualizer: On");
-        assertTrue(sheetMessage(), sheetMessage().contains("Nova is nodding along at 120 beats a minute."));
-        choose("Close");
-        for (int i = 0; i < 10 * 20; i++) { // the song goes on (the menu's moments without frames are a gap it starts afresh after)
-            audio.triggerDataCapture();
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50));
-        }
-
-        // The next song: its beat is listened for afresh, rather than the last one's nodded to.
-        assertTrue(home.soundWave.beat().steady(android.os.SystemClock.uptimeMillis()));
-        resend(spotify, "Wait", "M83", cover());
-        assertFalse(home.soundWave.beat().steady(android.os.SystemClock.uptimeMillis()));
     }
 
     @Test
