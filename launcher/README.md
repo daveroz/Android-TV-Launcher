@@ -6,15 +6,15 @@ internet access. The APK is about 400 KB.
 
 ![Deco Launcher home screen](docs/preview-home.jpg)
 
-*Previews rendered with made-up apps, in the look before 4.0. On your TV, each card shows the app's own banner, and
-the light takes each app's own colours.*
+*Previews rendered with made-up apps, in the 4.2 look. On your TV, each card shows the app's own banner, and the
+light takes each app's own colours.*
 
 ## Design
 
 **Nova**, the driver display (the [Nova_Visuals](https://github.com/daveroz/nova_visuals) repository), as Worldly,
 LotoLab, Fuji Remote and SAB Monitor have it since their own Nova updates: a black page, flat #111 cards read by 1 px
-greys, ink text, one warm accent (clay, `#C18B68`), Futura 100, and a face. At a TV's distance its lines are 1.5
-times a phone's.
+greys, ink text, one warm accent (clay, `#C18B68`) and Futura 100. At a TV's distance its lines are 1.5 times a
+phone's. (Until 4.2 Nova's robot face sat in the top bar too.)
 
 - **A black page.** Nothing drifts behind the hero any more (until 4.0 two soft washes of the light swelled with the
   bass): the light show and the record carry the colour.
@@ -24,20 +24,18 @@ times a phone's.
   clay (`#C18B68`, deep `#8E6248`, hot `#E6C7B1`; ice until 4.0). The chrome doesn't take it.
 - **Layout after the Apple TV app.** A light show runs right across the hero for every app, with the focused app's
   name on the left; music players also show the album cover as an LP on the right. A flat bar with the tabs sits at
-  the top, Nova's face and the DECO mark on the left and the clock on the right. Rows of cards run along the bottom,
-  and the next row peeks in.
-- **Flat cards.** The tab bar, the menus and the message are #111 with a 1.5 dp #333 line, square. The current tab is
-  marked by a short clay line at its foot and its word in ink; the others are label grey. The remote's keys (OK,
-  HOLD OK) and the version are small black key caps with a #333 line.
+  the top between the DECO mark on the left and the clock on the right, all three on one centre line. Rows of cards
+  run along the bottom, and the next row peeks in.
+- **Flat cards.** The tab bar, the menus and the message are #111 with a 1.5 dp #333 line, square. The remote's keys
+  (OK, HOLD OK) and the version are small black key caps with a #333 line.
+- **The tab bar is Nova's.** The current tab's word is ink and Bold, the others label grey and Medium, and nothing
+  rests under it (until 4.2 a short clay line did). Changing tab, a light glides along the bar's foot from the old
+  tab to the new one in 0.9 s, white with clay at its middle, fading at its ends, as along the top of Nova's phone
+  tab bar. Every word and icon in the bar has 20 dp of room each side and the dividers stand 6 dp clear of the
+  frames, so the gaps either side of a divider match. The mini player's cover is square (rounded until 4.2).
 - **Focus is the lit frame.** In the top bar and the menus, what the remote is on wears Nova's lit frame: a 1.5 dp
   line of soft grey (`#B2B2B2`) over a breath of white, its words in ink. It fills its bounds exactly, so the focused
   tab is never bigger than the others.
-- **The face.** Nova's robot eyes sit in a black disc in a 1.5 dp `#4D4D4D` ring, top left. They blink and glance
-  about, wink when you switch tabs, smile when something starts playing, nod off when left alone and wake up surprised
-  when you pick up the remote. They hold still while the launcher isn't on screen. **They nod along to the music**
-  (see [Audio visualizer](#audio-visualizer)): once Deco has found the song's beat, the eyes dip a little on every
-  beat. Deco keeps them where the phone apps lost theirs in their Nova updates: on the TV they're how the Apps page
-  follows the music.
 - **Every app gets a light show**, Worldly's Sound wall on the TV, right across the screen from margin to margin, as
   tall as an album cover, in its own colour: a wall of square lamps in strips three wide in an upper and a lower
   panel. **While something plays** (in any app), it follows the sound: each lamp column is a part of the music, bass
@@ -66,7 +64,7 @@ times a phone's.
 |---|---|---|
 | ![Light show](docs/preview-app.jpg) | ![Apps page](docs/preview-apps.jpg) | ![Settings menu](docs/preview-menu.jpg) |
 
-*The previews show the look before 4.0 (navy glass, rounded crystal cards); the layout is the same.*
+*Rendered in the 4.2 look, as the home screen above.*
 
 ### Icon
 
@@ -105,7 +103,7 @@ television on its stand drawn in one light grey line and a clay bar on its scree
 ## Now playing
 
 While Spotify, YouTube (or any app with standard media controls) is playing or paused, a small
-player appears in the top bar, after Home / Apps / Play Store / ⚙: the cover, "title · artist", play/pause
+player appears in the top bar, after Home / Apps / Play Store / ⚙: the cover (square), "title · artist", play/pause
 and next. OK on the cover opens the player. On the player, and on the playing app's own card, the
 hero shows what's playing: Spotify's cover as an LP lit in its own colours, with how far through the song it is;
 a YouTube video just gets the light show, in YouTube's colour.
@@ -189,35 +187,6 @@ adb shell pm grant com.camdeco.launcher android.permission.RECORD_AUDIO
 
 The same menu turns the visualizer off. It only runs while it's on screen, so it costs nothing
 otherwise.
-
-### Nodding along
-
-The visualizer also gives Nova's face the beat. Android hands the visualizer every few
-milliseconds of the TV's sound scaled up or down to fill its range, so how loud a moment is says
-nothing about the music; what still shows is the sound's shape, how much of it is in each band from
-bass to treble. A drum hit, a strum or a new chord changes that shape. From the same frames of
-sound, 20 a second, Deco keeps how much the bands rose against the rest, over the last 12 seconds.
-Hi-hats and snares count as much as a kick: in many songs they carry the beat, and a TV's speakers
-hardly play bass. Twice a second it looks for the tempo where those rises repeat best (60 to 180
-BPM), pins it down to a tenth of a BPM by lining them up against it, and finds where its beats fall.
-A beat clock runs at that tempo and is nudged towards each finding, so the nod stays smooth. A
-tempo and its half or double are the same beat to nod to: the clock runs from 68 to 136 BPM, so a
-song at 150 is nodded to at 75. When the hi-hats tick on every half beat as loud as the beats, it
-tells which is the beat slowly, by where the rises keep coming louder, and moves half a beat if it
-was on the "and".
-
-It nods only to a steady beat: once the tempo has held for three seconds and the clock has kept the
-beat for two and a half more (seven when the beat only just stands out from other tempos), about
-eight seconds into a song. Then it keeps nodding while the rises keep falling on the clock's beats,
-and through a break or a quiet verse for four more seconds, at the same tempo. A new song straight
-after the last is taken up once its tempo has held for three seconds; after a pause, the next song
-is heard afresh. Talk doesn't keep a beat, so the face doesn't nod to the news, and it stops within
-a second or so of the music stopping. Classical music, with its tempo always moving, is mostly left
-alone. Music keeps the face awake. It needs the visualizer on and allowed, as above.
-
-**⚙ Settings → Audio visualizer** also says what Nova makes of what's playing: nodding along at
-so many beats a minute, still listening for the beat, or that it can't nod because Deco doesn't hear
-the TV's sound.
 
 ## Install
 

@@ -76,10 +76,7 @@
     <!-- Audio visualizer -->
     <string name="option_sound_wave">Audio visualizer: %1$s</string>
     <string name="sound_wave_title">Audio visualizer</string>
-    <string name="sound_wave_message">A small light panel under the song shows the music while something plays: bass on the left, voices in the middle, treble on the right. When the song has a steady beat, Nova\'s face nods along to it.\n\nRight now: %1$s %2$s\n\nTo follow the real song, Deco needs to hear what the TV plays. Android calls that the microphone permission, but Deco only reads the TV\'s own sound and never opens a microphone. Without it, or if the TV keeps its sound private, the panel still moves while music plays, just not with the song.\n\nYou can also allow it from Termux:\nadb shell pm grant com.camdeco.launcher android.permission.RECORD_AUDIO</string>
-    <string name="beat_nodding">Nova is nodding along at %1$d beats a minute.</string>
-    <string name="beat_listening">Nova is listening for the beat: it nods to songs with a kick on the beat, about eight seconds in.</string>
-    <string name="beat_needs_sound">Nova can only nod along when Deco hears the TV\'s sound.</string>
+    <string name="sound_wave_message">A small light panel under the song shows the music while something plays: bass on the left, voices in the middle, treble on the right.\n\nRight now: %1$s\n\nTo follow the real song, Deco needs to hear what the TV plays. Android calls that the microphone permission, but Deco only reads the TV\'s own sound and never opens a microphone. Without it, or if the TV keeps its sound private, the panel still moves while music plays, just not with the song.\n\nYou can also allow it from Termux:\nadb shell pm grant com.camdeco.launcher android.permission.RECORD_AUDIO</string>
     <string name="sound_wave_off">it\'s off.</string>
     <string name="sound_wave_following">it follows the music.</string>
     <string name="sound_wave_waiting">it\'s ready and starts with the music.</string>

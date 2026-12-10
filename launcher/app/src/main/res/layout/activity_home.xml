@@ -2,7 +2,7 @@
 <!--
   Nova, the driver display (the Nova_Visuals repository). A black page behind everything (StageView),
   the focused app or the song on the left with its cover on the right, a flat #111 bar with the tabs on
-  top, and rows of square cards along the bottom, the focused one in the lit frame. Type is Futura 100:
+  top between the DECO mark and the clock, and rows of square cards along the bottom, the focused one in the lit frame. Type is Futura 100:
   spaced capitals for labels and keys, sentences for what you read.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -381,8 +381,11 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
-    <!-- ===== Top bar: the face and the mark on the left, tabs on a flat #111 bar, the clock on the right =====
-         The bar, the current tab's clay line and the lit frame of focus are drawn in code (Glass). -->
+    <!-- ===== Top bar: the DECO mark on the left, the tabs on a flat #111 bar, the clock on the right =====
+         All three sit on one centre line, the bar's (top_bar_height). Inside the bar every control is 40 dp
+         high and keeps 20 dp of room each side of its word or icon (tab_room), so the gaps either side of a
+         divider match. The bar, the light that glides along its foot to the chosen tab, and the lit frame of
+         focus are drawn in code (TabBar, Glass). -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -390,36 +393,23 @@
         android:paddingTop="@dimen/overscan_v"
         android:paddingEnd="@dimen/overscan_h">
 
-        <LinearLayout
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start|center_vertical"
-            android:gravity="center_vertical"
-            android:importantForAccessibility="noHideDescendants"
-            android:orientation="horizontal">
-
-            <!-- Nova's face: a pair of robot eyes in a black disc with a 1.5 dp #4D4D4D ring (added in code). -->
-            <FrameLayout
-                android:id="@+id/face_badge"
-                android:layout_width="38dp"
-                android:layout_height="38dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:letterSpacing="0.1"
-                android:text="@string/app_mark"
-                android:textColor="@color/text_soft"
-                android:textSize="10sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.2"
+            android:text="@string/app_mark"
+            android:textColor="@color/text_soft"
+            android:textSize="10sp"
+            android:textStyle="bold" />
 
         <com.camdeco.launcher.TabBar
             android:id="@+id/tabs"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
+            android:layout_height="@dimen/top_bar_height"
+            android:layout_gravity="center"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="4dp">
@@ -434,12 +424,7 @@
                 style="@style/Tab"
                 android:text="@string/tab_apps" />
 
-            <View
-                android:layout_width="1dp"
-                android:layout_height="18dp"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="4dp"
-                android:background="@color/hairline_strong" />
+            <View style="@style/TabDivider" />
 
             <!-- Google Play Store: shown only when it's installed. -->
             <ImageButton
@@ -465,12 +450,11 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
 
+                <!-- the cover sits 6 dp inside its frame all round, so 14 dp more after the divider
+                     gives it the same room as the icon before it -->
                 <View
-                    android:layout_width="1dp"
-                    android:layout_height="18dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginEnd="6dp"
-                    android:background="@color/hairline_strong" />
+                    style="@style/TabDivider"
+                    android:layout_marginEnd="20dp" />
 
                 <LinearLayout
                     android:id="@+id/np_open"
@@ -482,22 +466,22 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="6dp"
-                    android:paddingEnd="14dp">
+                    android:paddingEnd="@dimen/tab_room">
 
+                    <!-- The cover: square, as Nova's cards. -->
                     <ImageView
                         android:id="@+id/np_art"
                         android:layout_width="28dp"
                         android:layout_height="28dp"
                         android:background="@drawable/np_art_bg"
                         android:importantForAccessibility="no"
-                        android:outlineProvider="background"
                         android:scaleType="centerCrop" />
 
                     <TextView
                         android:id="@+id/np_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="9dp"
+                        android:layout_marginStart="10dp"
                         android:duplicateParentState="true"
                         android:ellipsize="end"
                         android:maxWidth="180dp"
@@ -520,18 +504,21 @@
             </LinearLayout>
         </com.camdeco.launcher.TabBar>
 
-        <LinearLayout
+        <!-- The time and the date, in a box as high as the bar beside it: the figure at its top, the date at its
+             foot, so the bar keeps to the top margin. The figure's font keeps room above its digits, so the box is
+             lifted 3 dp to centre what shows on the bar's line. -->
+        <FrameLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/top_bar_height"
             android:layout_gravity="end|center_vertical"
-            android:gravity="end"
-            android:orientation="vertical">
+            android:translationY="-3dp">
 
             <!-- The time: Nova's figure, Bold, in ink, tabular. -->
             <com.camdeco.launcher.ChromeClock
                 android:id="@+id/clock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
                 android:format12Hour="h:mm"
                 android:format24Hour="HH:mm"
                 android:includeFontPadding="false"
@@ -544,15 +531,16 @@
                 android:id="@+id/date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_gravity="bottom|end"
                 android:format12Hour="EEE d MMM"
                 android:format24Hour="EEE d MMM"
+                android:includeFontPadding="false"
                 android:letterSpacing="0.08"
                 android:textAllCaps="true"
                 android:textColor="@color/muted"
                 android:textSize="9sp"
                 android:textStyle="bold" />
-        </LinearLayout>
+        </FrameLayout>
     </FrameLayout>
 
     <!-- Short messages, on a flat #111 card at the bottom. -->

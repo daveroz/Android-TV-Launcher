@@ -22,8 +22,6 @@ import android.graphics.drawable.StateListDrawable;
  * <li>{@link Card}: a flat #111 card, square, a #333 line round it. The top bar, the message and the menus.</li>
  * <li>{@link #lit}: where the remote's focus is: Nova's lit frame, a line of soft grey (#B2B2B2) over a breath of
  * white, its words in ink. It fills its bounds exactly, so the focused tab is never bigger than the others.</li>
- * <li>{@link #raised}: the current tab: a 2 dp line of clay along its foot, as the tab bar's light rests under the
- * chosen tab.</li>
  * <li>{@link #dark}: a key cap or a small tag: black, a #333 line round it.</li>
  * </ul>
  * No glass, no glow, no gradients (until 4.0 deep navy glass with icy rims). The names are kept for the callers.
@@ -193,54 +191,15 @@ final class Glass {
         return g;
     }
 
-    /** The current option: a 2 dp line of clay along its foot ({@code radius} kept for the callers). */
-    static Drawable raised(Context c, float radius) {
-        float bar = Math.max(2f, Math.round(dp(c, 2)));
-        return new Drawable() {
-            private final Paint paint = new Paint();
-
-            @Override
-            public void draw(Canvas canvas) {
-                Rect b = getBounds();
-                if (b.isEmpty()) return;
-                paint.setColor(CLAY);
-                float inset = b.width() * 0.2f;
-                canvas.drawRect(b.left + inset, b.bottom - bar, b.right - inset, b.bottom, paint);
-            }
-
-            @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
-            @Override public void setColorFilter(ColorFilter cf) { }
-            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-        };
-    }
-
-    /** The face's disc: black. */
-    static Drawable disc(Context c) {
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(0xFF000000);
-        return g;
-    }
-
-    /** The ring round the face: a 1.5 dp #4D4D4D line, as Nova's round buttons. */
-    static Drawable ring(Context c) {
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(0);
-        g.setStroke(Math.round(line(c)), RING);
-        return g;
-    }
-
     // ---------------------------------------------------------------- the chrome's states
 
     /**
-     * A control in the top bar or a menu: the lit frame when focused, a clay line at its foot when it's the current one
-     * (the current tab), otherwise nothing, so the card behind it shows. {@code radius} in pixels.
+     * A control in the top bar or a menu: the lit frame when focused, otherwise nothing, so the card behind it shows.
+     * The current tab has no mark of its own beyond its word in ink and Bold (TabBar). {@code radius} in pixels.
      */
-    static Drawable control(Context c, float radius, boolean raisedWhenSelected) {
+    static Drawable control(Context c, float radius) {
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[]{android.R.attr.state_focused}, lit(c, radius));
-        if (raisedWhenSelected) s.addState(new int[]{android.R.attr.state_selected}, raised(c, radius));
         s.addState(new int[]{}, new ColorDrawable(0));
         return s;
     }

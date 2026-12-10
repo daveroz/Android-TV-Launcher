@@ -48,7 +48,7 @@ import java.util.function.Consumer;
  *
  * It's drawn in Nova, the driver display: a black page (StageView); the light show and the record in the scene's
  * colour, the focused app's or the album cover's (clay at rest); flat #111 chrome with the remote's focus in Nova's lit
- * frame ({@link Glass}); Futura 100; and Nova's face in the top bar.
+ * frame ({@link Glass}); Futura 100.
  */
 public class HomeActivity extends Activity implements CardAdapter.Listener, Scene.Holder {
     static final int COLUMNS = 5;
@@ -82,8 +82,6 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     private TextView hint;
     private TabBar tabs;
     private StageView stage;
-    /** Nova's face in the top bar: it wakes with the remote and smiles at a new song. */
-    Face face;
     private TextView appsCount;
     /** The light on screen, and Home's light (kept while the Apps page shows house light). */
     private Scene scene = Scene.idle();
@@ -186,7 +184,6 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         tabHome = findViewById(R.id.tab_home);
         tabApps = findViewById(R.id.tab_apps);
         dressChrome();
-        face.setBeat(soundWave.beat()); // Nova nods along to what's playing (3.02)
 
         // Mini player in the top bar.
         npBar = findViewById(R.id.np_bar);
@@ -262,7 +259,6 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         nowPlaying.start(); // also picks up notification access granted while we were away
         hero.resume();
         stage.setRunning(true);
-        face.setRunning(true);
         resumed = true;
         syncWave();
     }
@@ -273,7 +269,6 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         nowPlaying.stop();
         hero.pause();
         stage.setRunning(false);
-        face.setRunning(false);
         resumed = false;
         syncWave();
         super.onPause();
@@ -370,7 +365,6 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
         page = newPage;
         boolean home = newPage == PAGE_HOME;
         tabs.setSelectedTab(home ? tabHome : tabApps);
-        face.flash("wink", 900);
         rows.setVisibility(home ? View.VISIBLE : View.GONE);
         appsPage.setVisibility(home ? View.GONE : View.VISIBLE);
         hero.setVisible(home);
@@ -600,8 +594,8 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     /**
      * While something plays, the light show follows its sound, whichever app has focus (with Deco
      * on screen, on Home, and the visualizer on). Paused or nothing playing, it plays its patterns.
-     * Since 3.02 it listens on the Apps page too, for Nova's face to nod along to the beat; the
-     * light show is only on Home.
+     * It keeps listening on the Apps page too (the light show is only on Home), so changing tab doesn't start and
+     * stop the TV's visualizer while the tab bar's light glides.
      */
     private void syncWave() {
         NowPlaying.Track track = nowPlaying.track();
@@ -617,18 +611,8 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
 
     private void showSoundWaveSetup() {
         boolean on = repo.soundWaveEnabled();
-        // and what Nova makes of it (3.03), so what's happening on this TV can be told
-        String beat = "";
-        if (on && soundWave.status() == SoundWave.Status.FOLLOWING) {
-            Beat b = soundWave.beat();
-            beat = b.steady(android.os.SystemClock.uptimeMillis())
-                    ? getString(R.string.beat_nodding, (int) Math.round(b.bpm()))
-                    : getString(R.string.beat_listening);
-        } else if (on) {
-            beat = getString(R.string.beat_needs_sound);
-        }
         String message = getString(R.string.sound_wave_message,
-                getString(on ? statusText(soundWave.status()) : R.string.sound_wave_off), beat);
+                getString(on ? statusText(soundWave.status()) : R.string.sound_wave_off));
         List<String> items = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
         if (on && !soundWave.hasPermission()) {
@@ -729,7 +713,6 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
             return;
         }
         npBar.setVisibility(View.VISIBLE);
-        if (playerSong == null && track.playing) face.flash("happy", 1800); // something started playing
         npTitle.setText(track.artist != null ? track.title + " · " + track.artist : track.title);
         if (track.art != null) {
             main.removeCallbacks(playerIconInstead);
@@ -746,7 +729,6 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
                 playerHasCover = false;
             }
         }
-        if (!track.song().equals(playerSong)) soundWave.beat().reset(); // a new song: Nova listens for its beat afresh
         playerSong = track.song();
         playerApp = track.packageName;
         npPlay.setImageResource(track.playing ? R.drawable.ic_pause : R.drawable.ic_play);
@@ -972,7 +954,6 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
-        if (down && face != null) face.touch(); // the remote wakes the face
         if (movingPackage != null && isMoveKey(code)) {
             if (down) {
                 int sideways = appsGrid.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
@@ -1065,27 +1046,20 @@ public class HomeActivity extends Activity implements CardAdapter.Listener, Scen
 
     /**
      * The chrome in Nova ({@link Glass}): the tab bar and the message are flat #111 cards with a #333 line, the current
-     * tab marked by a clay line at its foot, the remote's focus in the lit frame, the remote's keys and the version
-     * small black key caps, and Nova's face in a black disc with a #4D4D4D ring beside the mark.
+     * tab's word in ink and Bold with a light gliding to it along the bar's foot ({@link TabBar}), the remote's focus in
+     * the lit frame, the remote's keys and the version small black key caps.
      */
     private void dressChrome() {
         float d = getResources().getDisplayMetrics().density, pill = 999 * d;
         tabs.setBackground(new Glass.Card(this, pill));
-        tabHome.setBackground(Glass.control(this, pill, true));
-        tabApps.setBackground(Glass.control(this, pill, true));
-        for (int id : new int[]{R.id.tab_store, R.id.tab_settings, R.id.np_open, R.id.np_play, R.id.np_next}) {
-            findViewById(id).setBackground(Glass.control(this, pill, false));
+        for (int id : new int[]{R.id.tab_home, R.id.tab_apps, R.id.tab_store, R.id.tab_settings, R.id.np_open,
+                R.id.np_play, R.id.np_next}) {
+            findViewById(id).setBackground(Glass.control(this, pill));
         }
         hint.setBackground(new Glass.Card(this, pill));
         for (int id : new int[]{R.id.hero_version, R.id.hero_ok_key, R.id.hero_hold_key}) {
             findViewById(id).setBackground(Glass.dark(this, 7 * d));
         }
-        android.widget.FrameLayout badge = findViewById(R.id.face_badge);
-        badge.setBackground(Glass.disc(this));
-        badge.setForeground(Glass.ring(this));
-        face = new Face(this);
-        badge.addView(face, new android.widget.FrameLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     /** A short message on a flat #111 card at the bottom of the screen. */

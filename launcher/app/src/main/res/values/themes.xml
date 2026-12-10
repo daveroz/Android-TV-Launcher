@@ -32,29 +32,41 @@
         <item name="android:textColor">@color/muted</item>
     </style>
 
-    <!-- A tab: spaced capitals, as Nova's segmented control names its options. -->
+    <!-- A tab: spaced capitals, Nova's tab type (10, +0.1em). Medium; the chosen tab Bold (TabBar). As wide as its
+         word and the room each side, so a divider has the same room on both sides. -->
     <style name="Tab">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">40dp</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
         <item name="android:gravity">center</item>
-        <item name="android:minWidth">96dp</item>
-        <item name="android:paddingStart">22dp</item>
-        <item name="android:paddingEnd">22dp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:paddingStart">@dimen/tab_room</item>
+        <item name="android:paddingEnd">@dimen/tab_room</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:letterSpacing">0.16</item>
+        <item name="android:letterSpacing">0.1</item>
         <item name="android:textColor">@color/chrome_text</item>
         <item name="android:textSize">10sp</item>
-        <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- An icon in the top bar: an 18 dp glyph with the same room each side as a tab's word. -->
     <style name="TabIcon">
-        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_width">58dp</item>
         <item name="android:layout_height">40dp</item>
-        <item name="android:layout_marginStart">2dp</item>
         <item name="android:focusable">true</item>
-        <item name="android:padding">11dp</item>
+        <item name="android:paddingStart">@dimen/tab_room</item>
+        <item name="android:paddingTop">11dp</item>
+        <item name="android:paddingEnd">@dimen/tab_room</item>
+        <item name="android:paddingBottom">11dp</item>
         <item name="android:scaleType">fitCenter</item>
+    </style>
+
+    <!-- A divider in the top bar: a 1 dp #4D4D4D line, 18 dp high, 6 dp clear of the frames either side. -->
+    <style name="TabDivider">
+        <item name="android:layout_width">1dp</item>
+        <item name="android:layout_height">18dp</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:background">@color/hairline_strong</item>
     </style>
 </resources>
